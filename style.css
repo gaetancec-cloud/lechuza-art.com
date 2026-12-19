@@ -318,7 +318,7 @@ section.bloc { padding: 90px 0; position: relative; }
 .bouton-boutique { margin-left: 10px; padding: 9px 20px; border-radius: 999px; background: var(--violet); color: #fff; text-decoration: none; font-size: 15px; white-space: nowrap; transition: background .15s; }
 .bouton-boutique:hover { background: var(--violet-fonce); }
 @media (max-width: 980px) { .bouton-boutique { margin-left: auto; padding: 8px 16px; font-size: 14px; } }
-.boutique-textile .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.boutique-textile .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .boutique-textile .oeuvre .cadre { padding: 0; aspect-ratio: 1 / 1; background: #f0e9dd; }
 .boutique-textile .ligne-prix { flex-direction: row !important; justify-content: space-between !important; align-items: center !important; }
 .boutique-textile .prix { font-weight: 500; font-size: 16px; }
