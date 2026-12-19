@@ -220,6 +220,8 @@ section.bloc { padding: 90px 0; position: relative; }
 
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+@media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }
+@media (max-width: 980px) { .artiste .photos .p2 { bottom: -110px; width: 50%; } .artiste .photos { margin-bottom: 100px; } }
 .pied .partenaire { font-size: 11.5px; opacity: .7; margin: 10px 0 0; max-width: 220px; }
 .prix.demande { color: var(--gris); font-weight: 400; font-size: 14px; }
 .prix.demande u { white-space: nowrap; color: var(--violet); text-underline-offset: 3px; }
