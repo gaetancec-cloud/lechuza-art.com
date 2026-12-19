@@ -214,6 +214,10 @@ section.bloc { padding: 90px 0; position: relative; }
 
 .ouverture .conteneur > *, .fiche > *, .artiste .conteneur > * { min-width: 0; }
 
+/* pied : la colombe centree au-dessus de la signature */
+.marque-pied { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; }
+.marque-pied img { display: block; }
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 .pied .partenaire { font-size: 11.5px; opacity: .7; margin: 10px 0 0; max-width: 220px; }
