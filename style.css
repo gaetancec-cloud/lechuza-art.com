@@ -215,7 +215,7 @@ section.bloc { padding: 90px 0; position: relative; }
 .ouverture .conteneur > *, .fiche > *, .artiste .conteneur > * { min-width: 0; }
 
 /* pied : la colombe centree au-dessus de la signature */
-.marque-pied { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; }
+.marque-pied { display: inline-flex; flex-direction: row; align-items: center; gap: 16px; }
 .marque-pied img { display: block; }
 
 /* version en ligne : pied a trois colonnes */
