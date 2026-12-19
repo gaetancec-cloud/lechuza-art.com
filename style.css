@@ -322,9 +322,17 @@ section.bloc { padding: 90px 0; position: relative; }
 .boutique-textile .oeuvre .cadre { padding: 0; aspect-ratio: 1 / 1; background: #f0e9dd; }
 .boutique-textile .ligne-prix { flex-direction: row !important; justify-content: space-between !important; align-items: center !important; }
 .boutique-textile .prix { font-weight: 500; font-size: 16px; }
+.boutique-textile .commander { position: relative; }
+.boutique-textile .commander summary { list-style: none; cursor: pointer; }
+.boutique-textile .commander summary::-webkit-details-marker { display: none; }
 .boutique-textile .commander u { color: var(--violet); text-underline-offset: 3px; }
-.boutique-textile .oeuvre:hover .commander u { color: var(--rouge); }
+.boutique-textile .commander summary:hover u, .boutique-textile .commander[open] u { color: var(--rouge); }
+.boutique-textile .zones { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; display: flex; flex-direction: column; min-width: 210px; background: #fff; border: 1px solid var(--trait); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12); overflow: hidden; }
+.boutique-textile .zones a { display: flex; justify-content: space-between; gap: 12px; padding: 11px 14px; font-size: 14.5px; color: var(--encre); text-decoration: none; }
+.boutique-textile .zones a + a { border-top: 1px solid var(--trait); }
+.boutique-textile .zones a:hover { background: #f6f1e8; color: var(--violet); }
+.boutique-textile .zones span { color: var(--gris); white-space: nowrap; }
 .boutique-textile .oeuvre .cadre img { width: 100%; height: 100%; object-fit: cover; }
-.boutique-textile .infos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 60px; padding-top: 34px; border-top: 1px solid var(--trait); font-size: 15px; color: var(--gris); }
+.boutique-textile .infos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 60px; padding-top: 34px; border-top: 1px solid var(--trait); font-size: 15px; color: var(--gris); }
 .boutique-textile .infos strong { display: block; color: var(--encre); font-weight: 500; margin-bottom: 4px; }
 @media (max-width: 980px) { .boutique-textile .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .boutique-textile .infos { grid-template-columns: 1fr; } }
