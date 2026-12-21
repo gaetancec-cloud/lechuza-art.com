@@ -353,6 +353,27 @@ html.visionneuse-ouverte { overflow: hidden; }
 .visionneuse .v-zoom { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; gap: 8px; }
 .visionneuse .v-zoom button { position: static; width: 46px; height: 46px; padding: 0; font-size: 30px; border-radius: 50%; background: rgba(255, 255, 255, .12); }
 .visionneuse .v-zoom button:hover { background: rgba(255, 255, 255, .22); }
+/* Angles de vue des sculptures (21/12/2026) */
+.grille-sculptures .cartel .nb-vues { display: block; font-style: normal; font-size: 12.5px; letter-spacing: .04em; color: #e8d9a8; margin-top: 4px; }
+.visionneuse.a-vues figure { padding-bottom: 142px; }
+.visionneuse .v-vues { display: none; position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; flex-direction: column; align-items: center; gap: 6px; }
+.visionneuse.a-vues .v-vues { display: flex; }
+.visionneuse .v-angles { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.visionneuse .v-vues button { position: static; }
+.visionneuse .v-angle { padding: 0; width: 58px; height: 58px; border: 2px solid transparent; border-radius: 6px; overflow: hidden; opacity: .6; background: #000; }
+.visionneuse .v-angle img { width: 100%; height: 100%; object-fit: cover; max-height: none; box-shadow: none; cursor: pointer; transform: none !important; }
+.visionneuse .v-angle.actif { border-color: #e8d9a8; opacity: 1; }
+.visionneuse .v-tourner { font-size: 15px; letter-spacing: .03em; padding: 6px 16px; border: 1px solid rgba(243, 238, 230, .45); border-radius: 999px; }
+.visionneuse .v-tourner.en-cours { background: #e8d9a8; color: #18161a; }
+.visionneuse .v-aide { font-size: 12.5px; color: #9d95a3; }
+.visionneuse.a-vues figure img { cursor: ew-resize; }
+.visionneuse.a-vues.zoomee figure img { cursor: grab; }
+.visionneuse.zoomee .v-vues { visibility: hidden; }
+@media (max-width: 560px) {
+  .visionneuse.a-vues figure { padding-bottom: 204px; }
+  .visionneuse .v-vues { bottom: 74px; }
+  .visionneuse .v-angle { width: 48px; height: 48px; }
+}
 
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }

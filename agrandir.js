@@ -11,8 +11,15 @@
   var ZMAX = 6;
   var fond, image, legende, liste = [], pos = 0, retour = null;
   var z = 1, tx = 0, ty = 0, base = null;          // zoom courant et decalage, en pixels ecran
+  // Angles de vue d'une sculpture (data-vues) : glisser horizontalement fait tourner, « Tourner » anime.
+  var vues = null, angle = 0, bandeau, tourneur = null, bTourner, prech = [];
 
   function visible(el) { return el.offsetParent !== null; }
+  // sur la grille, chaque sculpture annonce ses angles de vue
+  Array.prototype.forEach.call(document.querySelectorAll('.grille-sculptures img[data-vues]'), function (img) {
+    var n = img.getAttribute('data-vues').split('|').length, c = img.parentNode.querySelector('.cartel');
+    if (c && n > 1) { var e = document.createElement('em'); e.className = 'nb-vues'; e.textContent = '↻ ' + n + ' vues'; c.appendChild(e); }
+  });
   function titreDe(img) {
     var c = img.closest('.oeuvre, .grille-sculptures > a, figure');
     if (c) {
@@ -51,16 +58,39 @@
   function montrer() {
     var img = liste[pos], t = titreDe(img);
     remettre();
-    image.src = img.getAttribute('data-hd') || img.currentSrc || img.src; image.alt = t[0];
+    arreterTour();
+    vues = img.getAttribute('data-vues') ? img.getAttribute('data-vues').split('|') : null;
+    bandeau.innerHTML = '';
+    if (vues) {
+      angle = parseInt(img.getAttribute('data-vue-depart'), 10) || 0;
+      var pv = img.getAttribute('data-vignettes').split('|');
+      prech = vues.map(function (u) { var i = new Image(); i.src = u; return i; });   // angles precharges : rotation fluide
+      pv.forEach(function (u, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'v-angle'; b.setAttribute('aria-label', 'Angle ' + (i + 1));
+        b.innerHTML = '<img alt="" src="' + u + '">'; b.onclick = function () { arreterTour(); voirAngle(i); };
+        bandeau.appendChild(b);
+      });
+      image.src = vues[angle];
+    } else image.src = img.getAttribute('data-hd') || img.currentSrc || img.src;
+    image.alt = t[0];
+    fond.classList.toggle('a-vues', !!vues); marquerAngle();
     legende.innerHTML = '';
     if (t[0]) { var b = document.createElement('b'); b.textContent = t[0]; legende.appendChild(b); }
     if (t[1]) { var s = document.createElement('span'); s.textContent = t[1]; legende.appendChild(s); }
     fond.classList.toggle('seule', liste.length < 2);
   }
+  function marquerAngle() { Array.prototype.forEach.call(bandeau.children, function (b, i) { b.classList.toggle('actif', i === angle); }); }
+  function voirAngle(i) { if (!vues) return; angle = (i + vues.length) % vues.length; remettre(); image.src = vues[angle]; marquerAngle(); }
+  function arreterTour() { if (tourneur) { clearInterval(tourneur); tourneur = null; } if (bTourner) bTourner.classList.remove('en-cours'); }
+  function tourner() {
+    if (tourneur) { arreterTour(); return; }
+    bTourner.classList.add('en-cours'); voirAngle(angle + 1);
+    tourneur = setInterval(function () { voirAngle(angle + 1); }, 1100);
+  }
   function aller(d) { pos = (pos + d + liste.length) % liste.length; montrer(); }
   function fermer() {
     fond.classList.remove('ouverte'); document.documentElement.classList.remove('visionneuse-ouverte');
-    remettre(); image.removeAttribute('src'); if (retour) retour.focus();
+    arreterTour(); remettre(); image.removeAttribute('src'); if (retour) retour.focus();
   }
 
   function construire() {
@@ -70,9 +100,12 @@
       '<button type="button" class="v-plus" aria-label="Zoomer">+</button></div>' +
       '<button type="button" class="v-prec" aria-label="Œuvre précédente">‹</button>' +
       '<figure><img alt="" draggable="false"><figcaption></figcaption></figure>' +
-      '<button type="button" class="v-suiv" aria-label="Œuvre suivante">›</button>';
+      '<button type="button" class="v-suiv" aria-label="Œuvre suivante">›</button>' +
+      '<div class="v-vues"><button type="button" class="v-tourner">↻ Tourner</button><div class="v-angles"></div>' +
+      '<span class="v-aide">Glissez sur la sculpture pour tourner autour</span></div>';
     document.body.appendChild(fond);
-    image = fond.querySelector('img'); legende = fond.querySelector('figcaption');
+    image = fond.querySelector('figure img'); legende = fond.querySelector('figcaption');
+    bandeau = fond.querySelector('.v-angles'); bTourner = fond.querySelector('.v-tourner'); bTourner.onclick = tourner;
     image.addEventListener('load', mesurer);
     addEventListener('resize', function () { if (fond.classList.contains('ouverte')) { remettre(); mesurer(); } });
     fond.querySelector('.v-fermer').onclick = fermer;
@@ -88,14 +121,24 @@
       zoomer(z * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
     }, { passive: false });
     var tire = null, bouge = false;
-    image.addEventListener('mousedown', function (e) { if (e.button !== 0) return; e.preventDefault(); tire = [e.clientX - tx, e.clientY - ty]; bouge = false; });
+    var rot = null;
+    image.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return; e.preventDefault(); tire = [e.clientX - tx, e.clientY - ty]; bouge = false;
+      rot = (vues && z === 1) ? [e.clientX, angle] : null;
+    });
     addEventListener('mousemove', function (e) {
+      if (rot) {                                // sculpture non zoomee : glisser = tourner, un angle tous les 70 px
+        var pas = Math.round((rot[0] - e.clientX) / 70);
+        if (pas) { bouge = true; arreterTour(); }
+        if (rot[1] + pas !== angle && pas) voirAngle(rot[1] + pas);
+        return;
+      }
       if (!tire || z === 1) return;
       var nx = e.clientX - tire[0], ny = e.clientY - tire[1];
       if (Math.abs(nx - tx) + Math.abs(ny - ty) > 2) bouge = true;
       tx = nx; ty = ny; borner(); appliquer();
     });
-    addEventListener('mouseup', function () { tire = null; });
+    addEventListener('mouseup', function () { tire = null; rot = null; });
     image.addEventListener('click', function (e) {
       if (e.pointerType === 'touch' || bouge) { bouge = false; return; }
       mesurer(); if (z > 1) { remettre(); } else zoomer(2.5, e.clientX, e.clientY);
@@ -120,6 +163,11 @@
         var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
         z = z0; tx = m0[2] + (mx - m0[0]); ty = m0[3] + (my - m0[1]);
         zoomer(z0 * dist(e.touches[0], e.touches[1]) / d0, mx, my);
+      } else if (e.touches.length === 1 && t0 && z === 1 && vues) {
+        e.preventDefault(); arreterTour();
+        var pas = Math.round((t0[0] - e.touches[0].clientX) / 55);
+        if (t0[5] === undefined) t0[5] = angle;
+        if (pas && t0[5] + pas !== angle) voirAngle(t0[5] + pas);
       } else if (e.touches.length === 1 && t0 && z > 1) {
         e.preventDefault();
         tx = t0[2] + e.touches[0].clientX - t0[0]; ty = t0[3] + e.touches[0].clientY - t0[1]; borner(); appliquer();
@@ -135,7 +183,7 @@
         var maintenant = Date.now();
         if (maintenant - dernier < 320) { dernier = 0; if (z > 1) remettre(); else zoomer(2.5, x, y); }
         else dernier = maintenant;
-      } else if (z === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && liste.length > 1) {
+      } else if (z === 1 && !vues && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && liste.length > 1) {
         aller(dx < 0 ? 1 : -1);
       }
       t0 = null;
