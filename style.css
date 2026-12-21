@@ -298,6 +298,14 @@ section.bloc { padding: 90px 0; position: relative; }
 .marque-pied { display: inline-flex; flex-direction: row; align-items: center; gap: 16px; }
 .marque-pied img { display: block; }
 
+/* Galerie : facade tournante et « Voir plus » (21/12/2026) */
+.a-facade:not(.ouvert) > .en-reserve { display: none; }
+.ligne-voir-plus { display: flex; justify-content: center; margin-top: 30px; }
+.voir-plus { font: inherit; font-size: 15px; letter-spacing: .02em; padding: 11px 26px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: var(--violet); cursor: pointer; transition: background .15s, color .15s; }
+.voir-plus:hover { background: var(--violet); color: #fff; border-color: var(--violet); }
+.nuit .voir-plus { color: #f4efe6; }
+.nuit .voir-plus:hover { background: #f4efe6; color: #18161a; border-color: #f4efe6; }
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }
