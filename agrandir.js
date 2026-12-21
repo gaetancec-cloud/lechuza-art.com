@@ -77,6 +77,12 @@
     legende.innerHTML = '';
     if (t[0]) { var b = document.createElement('b'); b.textContent = t[0]; legende.appendChild(b); }
     if (t[1]) { var s = document.createElement('span'); s.textContent = t[1]; legende.appendChild(s); }
+    // chaque oeuvre mene a ses tirages : poster, t-shirt, sweat (sa demande du 21/12/2026)
+    if (!img.closest('.boutique-textile')) {
+      var id = img.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+      var l = document.createElement('a'); l.className = 'v-tirage'; l.href = 'commander.html?o=' + encodeURIComponent(id);
+      l.textContent = 'Imprimer cette œuvre · poster, t-shirt, sweat'; legende.appendChild(l);
+    }
     fond.classList.toggle('seule', liste.length < 2);
   }
   function marquerAngle() { Array.prototype.forEach.call(bandeau.children, function (b, i) { b.classList.toggle('actif', i === angle); }); }

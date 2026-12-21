@@ -355,7 +355,7 @@ html.visionneuse-ouverte { overflow: hidden; }
 .visionneuse .v-zoom button:hover { background: rgba(255, 255, 255, .22); }
 /* Angles de vue des sculptures (21/12/2026) */
 .grille-sculptures .cartel .nb-vues { display: block; font-style: normal; font-size: 12.5px; letter-spacing: .04em; color: #e8d9a8; margin-top: 4px; }
-.visionneuse.a-vues figure { padding-bottom: 142px; }
+.visionneuse.a-vues figure { padding-bottom: 172px; }
 .visionneuse .v-vues { display: none; position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; flex-direction: column; align-items: center; gap: 6px; }
 .visionneuse.a-vues .v-vues { display: flex; }
 .visionneuse .v-angles { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -370,10 +370,43 @@ html.visionneuse-ouverte { overflow: hidden; }
 .visionneuse.a-vues.zoomee figure img { cursor: grab; }
 .visionneuse.zoomee .v-vues { visibility: hidden; }
 @media (max-width: 560px) {
-  .visionneuse.a-vues figure { padding-bottom: 204px; }
+  .visionneuse.a-vues figure { padding-bottom: 236px; }
   .visionneuse .v-vues { bottom: 74px; }
   .visionneuse .v-angle { width: 48px; height: 48px; }
 }
+/* Visionneuse : lien vers les tirages de l'oeuvre (21/12/2026) */
+.visionneuse figcaption .v-tirage { display: table; margin: 10px auto 0; padding: 7px 16px; border-radius: 999px; background: #e8d9a8; color: #18161a; font-size: 14px; text-decoration: none; letter-spacing: .02em; }
+.visionneuse figcaption .v-tirage:hover { background: #fff; }
+/* Page « Imprimer une oeuvre » (21/12/2026) */
+.commande { padding-top: 40px; }
+.commande .retour { display: inline-block; margin-bottom: 22px; color: var(--gris); text-decoration: none; font-size: 14.5px; }
+.commande .retour:hover { color: var(--violet); }
+.cmd-grille { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.cmd-apercu canvas { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 14px; }
+.cmd-apercu p { font-size: 13px; color: var(--gris); margin: 10px 0 0; text-align: center; }
+.cmd-choix h1 { font-size: clamp(34px, 3.8vw, 50px); font-style: italic; margin: 6px 0 4px; }
+.cmd-choix #cmd-tech { color: var(--gris); margin: 0 0 22px; }
+.cmd-choix h3 { font-family: var(--texte, inherit); font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--gris); font-weight: 500; margin: 22px 0 10px; }
+.cmd-rang, #cmd-pour, #cmd-support { display: flex; flex-wrap: wrap; gap: 10px; }
+.cmd-btn { font: inherit; font-size: 15.5px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--trait); background: #fff; color: var(--encre); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: border-color .15s, background .15s; }
+.cmd-btn small { color: var(--gris); font-size: 13.5px; }
+.cmd-btn i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); display: inline-block; }
+.cmd-btn:hover { border-color: var(--violet); }
+.cmd-btn.actif { border-color: var(--violet); background: #f3eefa; box-shadow: 0 0 0 1px var(--violet) inset; }
+#cmd-pour .cmd-btn { border-radius: 999px; }
+.cmd-note { font-size: 14px; color: var(--gris); margin: 12px 0 0; line-height: 1.55; }
+.cmd-prix { font-family: var(--titre); font-size: 40px; margin: 26px 0 12px; }
+.cmd-payer { display: flex; flex-direction: column; gap: 10px; }
+.cmd-payer a { display: flex; justify-content: space-between; gap: 12px; padding: 14px 20px; border-radius: 12px; background: var(--violet); color: #fff; text-decoration: none; font-size: 16px; }
+.cmd-payer a + a { background: #fff; color: var(--violet); border: 1px solid var(--violet); }
+.cmd-payer a span { opacity: .85; white-space: nowrap; }
+.cmd-payer a:hover { filter: brightness(1.08); }
+#cmd-cadeau { margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; background: #fbf6e9; font-size: 14.5px; line-height: 1.55; }
+.cmd-infos { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--trait); font-size: 14px; color: var(--gris); line-height: 1.6; }
+.cmd-infos p { margin: 0 0 8px; }
+.cmd-absente { padding: 60px 0; font-size: 18px; }
+@media (max-width: 860px) { .cmd-grille { grid-template-columns: minmax(0, 1fr); gap: 24px; } .cmd-prix { margin-top: 18px; } }
+.visionneuse:has(.v-tirage) figure > img { max-height: calc(100% - 112px); }
 
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
