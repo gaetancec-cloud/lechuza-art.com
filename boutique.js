@@ -14,16 +14,23 @@
   var prix = null, catalogue = null, attente = [];
 
   function deviner() {
+    var tz = '';
     try {
-      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
       if (FUSEAUX[tz]) return FUSEAUX[tz];
       if (/^Australia\//.test(tz)) return 'AU';
       if (/^America\/(Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(tz)) return 'CA';
       if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky)|^Pacific\/Honolulu/.test(tz)) return 'US';
     } catch (e) {}
+    // 22/12 : un fuseau europeen ne mene jamais hors d'Europe (un navigateur francais qui declare aussi « en-US »
+    // ne doit pas afficher des dollars) ; a defaut, la langue de la page decide
+    var europe = /^Europe\//.test(tz || ''), horsEurope = { US: 1, CA: 1, AU: 1, NZ: 1, JP: 1, CN: 1, KR: 1, HK: 1, SG: 1, TW: 1, BR: 1, MX: 1, IN: 1 };
     var langs = navigator.languages || [navigator.language || ''];
-    for (var i = 0; i < langs.length; i++) { var m = /-([A-Z]{2})$/i.exec(langs[i]); if (m) return m[1].toUpperCase(); }
-    return 'FR';
+    for (var i = 0; i < langs.length; i++) {
+      var m = /-([A-Z]{2})$/i.exec(langs[i]); if (!m) continue;
+      var r = m[1].toUpperCase(); if (europe && horsEurope[r]) continue; return r;
+    }
+    return LANGUE === 'es' ? 'ES' : LANGUE === 'en' ? (europe ? 'GB' : 'US') : 'FR';
   }
   function lire(cle, defaut) { try { var v = JSON.parse(localStorage.getItem(cle)); return v === null ? defaut : v; } catch (e) { return defaut; } }
   function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
