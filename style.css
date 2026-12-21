@@ -408,6 +408,103 @@ html.visionneuse-ouverte { overflow: hidden; }
 @media (max-width: 860px) { .cmd-grille { grid-template-columns: minmax(0, 1fr); gap: 24px; } .cmd-prix { margin-top: 18px; } }
 .visionneuse:has(.v-tirage) figure > img { max-height: calc(100% - 112px); }
 
+/* Fait main, à l'heure de l'IA */
+.fait-main{margin-top:28px;padding:20px 24px;border-left:3px solid var(--violet,#64328a);background:rgba(255,255,255,.55);border-radius:0 12px 12px 0}
+.fait-main p{margin:.6em 0 0;font-size:.98rem;line-height:1.6}
+.fait-main p:first-of-type{margin-top:.5em}
+
+/* dessins numeriques dans la visionneuse : pixels d'origine nets a l'agrandissement */
+.visionneuse img.pixels{image-rendering:pixelated}
+
+.bande-portraits img, .triptyque img { cursor: zoom-in; }
+
+/* boutique : logo et exemples d'affiches (21/12 soir) */
+.boutique-textile .grille.affiches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.boutique-textile .grille.affiches .cadre { aspect-ratio: 15 / 11; }
+.lien-cmd { color: var(--violet); font-size: 14px; text-underline-offset: 3px; }
+@media (max-width: 560px) { .boutique-textile .grille.affiches { grid-template-columns: minmax(0, 1fr); } }
+.boutique-textile .grille.motifs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) { .boutique-textile .grille.motifs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.boutique-textile .options-boutique { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 26px 0 0; padding: 20px 22px; background: #f6f1e8; border-radius: 12px; font-size: 14.5px; color: var(--gris); }
+.boutique-textile .options-boutique strong { display: block; color: var(--encre); font-weight: 500; margin-bottom: 3px; }
+.boutique-textile .sous-titre-boutique { margin: 40px 0 18px; font-size: 22px; font-style: italic; font-weight: 400; }
+.boutique-textile .bientot { font-size: 14px; color: var(--gris); font-style: italic; }
+@media (max-width: 980px) { .boutique-textile .options-boutique { grid-template-columns: 1fr 1fr; } }
+/* selecteur de langue FR · EN · ES (21/12/2026) */
+.langues { display: flex; gap: 2px; margin-left: 14px; font-size: 13px; letter-spacing: .04em; }
+.langues a { padding: 5px 7px; border-radius: 6px; color: var(--gris); text-decoration: none; }
+.langues a:hover { color: var(--violet); }
+.langues a.actif { color: var(--encre); font-weight: 500; background: #f0e9dd; }
+@media (max-width: 980px) { .langues { margin-left: auto; font-size: 12px; } .langues + .bouton-boutique { margin-left: 8px; } }
+
+/* panier (21/12/2026 au soir) */
+.bouton-panier { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-left: 8px; border-radius: 999px; color: var(--violet); border: 1px solid var(--trait); background: #fff; text-decoration: none; }
+.bouton-panier:hover { border-color: var(--violet); }
+.bouton-panier b { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--rouge, #b3261e); color: #fff; font-size: 11.5px; font-weight: 500; line-height: 19px; text-align: center; }
+@media (max-width: 980px) { .bouton-panier { width: 36px; height: 36px; margin-left: 6px; } }
+.pays-boutique { margin: 22px 0 0; font-size: 14.5px; color: var(--gris); }
+select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6px 10px; border: 1px solid var(--trait); border-radius: 8px; background: #fff; color: var(--encre); max-width: 100%; }
+.bandeau-evenement { margin: 16px 0 0; padding: 12px 18px; border-radius: 12px; background: var(--violet); color: #fff; font-size: 16px; }
+.boutique-textile .offres-boutique { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 14px 0 0; padding: 16px 22px; border: 1px dashed var(--violet); border-radius: 12px; font-size: 14px; color: var(--gris); }
+.boutique-textile .offres-boutique strong { display: block; color: var(--violet); font-weight: 500; margin-bottom: 2px; }
+@media (max-width: 980px) { .boutique-textile .offres-boutique { grid-template-columns: 1fr 1fr; } }
+.boutique-textile .oeuvre.indispo { display: none; }
+.prix.indispo { font-size: 13px !important; color: var(--gris); font-weight: 400 !important; }
+.cmd-qte { align-items: center; }
+.cmd-qte span { min-width: 28px; text-align: center; font-size: 17px; }
+.cmd-qte .cmd-btn { padding: 8px 15px; }
+.cmd-btn:disabled { opacity: .4; cursor: default; }
+.cmd-ajouter, .pn-payer { width: 100%; font: inherit; font-size: 16.5px; padding: 15px 20px; border-radius: 12px; border: 0; background: var(--violet); color: #fff; cursor: pointer; }
+.cmd-ajouter:hover, .pn-payer:hover { filter: brightness(1.08); }
+.pn-payer:disabled { opacity: .45; cursor: default; filter: none; }
+.cmd-ajoute { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: #eef6ea; font-size: 15px; }
+.cmd-ajoute a { color: var(--violet); }
+.cmd-livraison { margin: 16px 0 0; font-size: 14px; color: var(--gris); line-height: 1.7; }
+.panier { padding-top: 46px; }
+.panier h1 { font-size: clamp(38px, 4.4vw, 54px); font-style: italic; margin: 6px 0 26px; }
+.pn-grille { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 44px; align-items: start; }
+.pn-ligne { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto auto 28px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--trait); }
+.pn-ligne img { width: 84px; height: 84px; object-fit: contain; background: #f0e9dd; border-radius: 10px; }
+.pn-texte strong { display: block; font-weight: 500; }
+.pn-det { display: block; font-size: 14px; color: var(--gris); margin-top: 2px; }
+.pn-pb { display: block; font-size: 13.5px; color: var(--rouge, #b3261e); font-style: normal; margin-top: 4px; }
+.pn-erreur img { opacity: .5; }
+.pn-qte { display: flex; align-items: center; gap: 6px; }
+.pn-qte button, .pn-retirer { font: inherit; width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--trait); background: #fff; cursor: pointer; color: var(--encre); }
+.pn-qte span { min-width: 20px; text-align: center; }
+.pn-retirer { border: 0; color: var(--gris); font-size: 20px; }
+.pn-prix { text-align: right; white-space: nowrap; }
+.pn-prix s { color: var(--gris); font-size: 13.5px; }
+.pn-offert { margin: 18px 0 0; padding: 14px 16px; border-radius: 12px; background: #fbf6e9; font-size: 15px; }
+.pn-continuer a { color: var(--gris); font-size: 14.5px; text-decoration: none; }
+.pn-resume { position: sticky; top: 90px; padding: 22px 24px; border-radius: 14px; background: #f6f1e8; }
+.pn-pays { display: block; font-size: 14.5px; color: var(--gris); margin-bottom: 14px; }
+.pn-resume dl { margin: 0; }
+.pn-resume dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15.5px; }
+.pn-resume dt { color: var(--gris); } .pn-resume dd { margin: 0; white-space: nowrap; }
+#pn-remise-ligne dt, #pn-remise-ligne dd { color: var(--violet); }
+.pn-total { border-top: 1px solid var(--trait); margin-top: 6px; padding-top: 12px !important; font-size: 20px !important; }
+.pn-total dt { color: var(--encre) !important; }
+.pn-conseil { margin: 10px 0 0; font-size: 14px; color: var(--violet); line-height: 1.5; }
+.pn-cadeau { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 14px; color: var(--gris); line-height: 1.5; cursor: pointer; }
+.pn-cadeau input { margin-top: 3px; accent-color: var(--violet); }
+.pn-bloque, .pn-message { margin: 10px 0 0; font-size: 14px; color: var(--rouge, #b3261e); }
+.pn-infos { margin: 14px 0 0; font-size: 13px; color: var(--gris); line-height: 1.55; }
+@media (max-width: 860px) { .pn-grille { grid-template-columns: minmax(0, 1fr); } .pn-resume { position: static; } .pn-ligne { grid-template-columns: 64px minmax(0, 1fr) auto 24px; } .pn-ligne img { width: 64px; height: 64px; } .pn-prix { grid-column: 2 / 4; text-align: left; } }
+/* en-tete sur telephone : logo, langues, Boutique et Panier tiennent sur une ligne (21/12 au soir) */
+@media (max-width: 560px) {
+  .entete { gap: 8px; }
+  .entete .marque { gap: 5px; flex-shrink: 0; }
+  .entete .marque .colombe { width: 40px; }
+  .entete .marque .mot { width: 84px; }
+  .entete .marque small { font-size: 7.5px; letter-spacing: .1em; white-space: nowrap; }
+  .entete .langues { gap: 0; margin-left: auto; }
+  .entete .langues a { padding: 4px 3px; font-size: 11px; }
+  .entete .bouton-boutique { margin-left: 2px; padding: 6px 11px; font-size: 12.5px; }
+  .entete .bouton-panier { width: 34px; height: 34px; margin-left: 4px; flex-shrink: 0; }
+  .bandeau span:first-child { white-space: normal; }
+}
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }

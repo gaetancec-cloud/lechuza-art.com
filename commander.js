@@ -1,29 +1,47 @@
-// Commander un tirage d'une oeuvre (21/12/2026, sa demande : « chaque dessin, tableau ou oeuvre peut mener a la
-// boutique pour l'imprimer en poster de differentes tailles, ou sur un t-shirt ou un sweat ; on propose de se
-// faire plaisir ou de faire un cadeau ; si le format ne colle pas, on elargit le fond, noir ou blanc »).
-// La page lit oeuvres.json (catalogue) et tirages.json (prix et liens Stripe) ; l'oeuvre part au paiement dans
-// client_reference_id, le relais la retrouve et fabrique le fichier d'impression.
+// Commander un tirage d'une oeuvre, ou le logo / l'esquisse de La Bedouine sur textile et chapeaux (21/12/2026).
+// Sa demande : « chaque dessin, tableau ou oeuvre peut mener a la boutique pour l'imprimer en poster de differentes
+// tailles, ou sur un t-shirt ou un sweat ; on propose de se faire plaisir ou de faire un cadeau ; si le format ne colle
+// pas, on elargit le fond, noir ou blanc ». Depuis le panier (21/12 au soir) : on choisit, on ajoute au panier, on paie
+// tout ensemble ; prix et disponibilite selon le pays de livraison (boutique.js, prix.json).
 (function () {
-  var COULEURS = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9' };
+  var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
+  var B = window.LECHUZA_B, C = window.LechuzaCalcul;
+  var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60' };
+  var CHAPEAUX = ['casquette-brodee', 'casquette-imprimee', 'bob-brode', 'bob-imprime', 'bonnet-brode'];
   var NOMS_POSTER = { 'poster-30x40': '30 × 40 cm', 'poster-50x70': '50 × 70 cm', 'poster-70x100': '70 × 100 cm' };
   var TEE = new Path2D('M210 70C235 98 365 98 390 70L470 100L562 192L502 252L455 216L455 562L145 562L145 216L98 252L38 192L130 100Z');
   var SWEAT = new Path2D('M210 70C235 98 365 98 390 70L458 94Q522 118 548 222L588 500L522 516L468 262L466 532Q470 552 455 556Q300 570 145 556Q130 552 134 532L132 262L78 516L12 500L52 222Q78 118 142 94Z');
-  var o, tarifs, img = new Image(), etat = { pour: 'moi', support: 'poster', taille: null, couleur: { tee: 'blanc', sweat: 'noir' } };
+  var o, tous, imgC = new Image(), imgF = new Image(), imgH = new Image();
+  var etat = { pour: 'moi', support: 'poster', format: null, couleur: {}, taille: {}, qte: 1 };
   var $ = function (s) { return document.querySelector(s); };
+  var chapeau = function () { return CHAPEAUX.indexOf(etat.support) >= 0; };
+  var article = function () { return etat.support === 'poster' ? etat.format : etat.support; };
 
-  function bouton(texte, actif, clic, extra) {
+  function bouton(texte, actif, clic, extra, inactif) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'cmd-btn' + (actif ? ' actif' : '');
-    b.innerHTML = texte + (extra ? '<small>' + extra + '</small>' : ''); b.onclick = clic; return b;
+    b.innerHTML = texte + (extra ? '<small>' + extra + '</small>' : ''); b.onclick = clic; b.disabled = !!inactif; return b;
   }
+  function titre(texte) { var h = document.createElement('h3'); h.textContent = texte; return h; }
+  function rang() { var d = document.createElement('div'); d.className = 'cmd-rang'; return d; }
+  function note(texte) { var n = document.createElement('p'); n.className = 'cmd-note'; n.textContent = texte; return n; }
+
   function dessiner() {
     var c = $('#apercu'), r = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
     c.width = W * r; c.height = H * r; var g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0);
     g.fillStyle = '#ece6dc'; g.fillRect(0, 0, W, H);
+    if (chapeau()) {                                    // photo d'exemple du fabricant
+      if (!imgH.complete || !imgH.naturalWidth) return;
+      var k0 = Math.max(W / imgH.naturalWidth, H / imgH.naturalHeight);
+      g.drawImage(imgH, (W - imgH.naturalWidth * k0) / 2, (H - imgH.naturalHeight * k0) / 2, imgH.naturalWidth * k0, imgH.naturalHeight * k0);
+      return;
+    }
+    var coul = etat.couleur[etat.support], fonce = etat.support !== 'poster' && (coul === 'noir' || coul === 'bleunuit');
+    var img = o.img_fonce && fonce ? imgF : imgC;           // le logo : creme sur tissu fonce, violet sur tissu clair
     if (!img.complete || !img.naturalWidth) return;
     var ratio = img.naturalWidth / img.naturalHeight;
     if (etat.support === 'poster') {
-      var p = { 'poster-30x40': 0.75, 'poster-50x70': 5 / 7, 'poster-70x100': 0.7 }[etat.taille] || 0.75;
-      var pr = ratio > 1 ? 1 / p : p, ech = { 'poster-30x40': 0.62, 'poster-50x70': 0.74, 'poster-70x100': 0.86 }[etat.taille] || 0.7;
+      var p = { 'poster-30x40': 0.75, 'poster-50x70': 5 / 7, 'poster-70x100': 0.7 }[etat.format] || 0.75;
+      var pr = ratio > 1 ? 1 / p : p, ech = { 'poster-30x40': 0.62, 'poster-50x70': 0.74, 'poster-70x100': 0.86 }[etat.format] || 0.7;
       var ph = Math.min(H * ech, W * ech / pr), pw = ph * pr, x = (W - pw) / 2, y = (H - ph) / 2;
       g.save(); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
       g.fillStyle = o.fond === 'noir' ? '#000' : '#fff'; g.fillRect(x, y, pw, ph); g.restore();
@@ -33,82 +51,129 @@
       return;
     }
     var s = Math.min(W, H) / 600; g.save(); g.translate((W - 600 * s) / 2, (H - 600 * s) / 2 + 6 * s); g.scale(s, s);
-    var forme = etat.support === 'tee' ? TEE : SWEAT, coul = COULEURS[etat.couleur[etat.support]];
-    g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.fillStyle = coul; g.fill(forme); g.restore();
+    var forme = etat.support === 'tee' ? TEE : SWEAT;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.fillStyle = TEINTES[coul] || '#fff'; g.fill(forme); g.restore();
     var grad = g.createLinearGradient(0, 70, 0, 560); grad.addColorStop(0, 'rgba(255,255,255,.08)'); grad.addColorStop(1, 'rgba(0,0,0,.10)');
     g.fillStyle = grad; g.fill(forme);
     g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3; g.beginPath(); g.moveTo(210, 70); g.bezierCurveTo(235, 112, 365, 112, 390, 70); g.stroke();
     if (etat.support === 'sweat') { g.beginPath(); g.moveTo(140, 530); g.lineTo(460, 530); g.stroke(); }
     var zx = 192, zy = 128, zw = 216, zh = 259, mh = zh * (1 - 700 / 5400), k2 = Math.min(zw / img.naturalWidth, mh / img.naturalHeight);
     var aw = img.naturalWidth * k2, ah = img.naturalHeight * k2;
-    g.drawImage(img, zx + (zw - aw) / 2, zy + zh * 600 / 5400, aw, ah);
+    if (o.zone) g.drawImage(img, zx, zy, zw, zh);               // motif Lechuza : l'image est la zone d'impression entiere
+    else g.drawImage(img, zx + (zw - aw) / 2, zy + zh * 600 / 5400, aw, ah);
     g.restore();
   }
-  function prixDe() { return etat.support === 'poster' ? tarifs[etat.taille].prix : tarifs[etat.support].prix; }
-  function liens() {
-    var t = etat.support === 'poster' ? tarifs[etat.taille] : tarifs[etat.support].couleurs[etat.couleur[etat.support]];
-    var q = '?client_reference_id=' + encodeURIComponent(o.id), verbe = etat.pour === 'cadeau' ? 'Offrir' : 'Commander';
-    $('#payer-europe').href = t.europe + q; $('#payer-monde').href = t.monde + q;
-    $('#payer-europe').firstChild.nodeValue = verbe + ' · livraison en Europe ';
-    $('#payer-monde').firstChild.nodeValue = verbe + ' · reste du monde ';
+
+  function supports() {
+    var p = B.prix(), liste = o.motif ? ['tee', 'sweat'].concat(CHAPEAUX) : ['poster', 'tee', 'sweat'];
+    return liste.filter(function (s) {
+      if (s === 'poster') return o.posters.some(function (f) { return B.prixDe('poster-' + f, '-') !== null; });
+      if (CHAPEAUX.indexOf(s) >= 0 && o.motif !== 'logo' && o.motif !== 'esquisse-bedouine') return false;
+      return B.prixDe(s) !== null && p.prix[s];
+    });
   }
+  function nomSupport(s) { return s === 'poster' ? T('Poster') : C.nom(B.prix(), s, B.langue); }
+
   function rendre() {
+    var p = B.prix(), dispo = supports();
+    if (dispo.indexOf(etat.support) < 0) etat.support = dispo[0];
     var b = $('#cmd-pour'); b.innerHTML = '';
-    b.appendChild(bouton('Pour moi', etat.pour === 'moi', function () { etat.pour = 'moi'; rendre(); }));
-    b.appendChild(bouton('Pour offrir', etat.pour === 'cadeau', function () { etat.pour = 'cadeau'; rendre(); }));
+    b.appendChild(bouton(T('Pour moi'), etat.pour === 'moi', function () { etat.pour = 'moi'; rendre(); }));
+    b.appendChild(bouton(T('Pour offrir'), etat.pour === 'cadeau', function () { etat.pour = 'cadeau'; rendre(); }));
     $('#cmd-cadeau').hidden = etat.pour !== 'cadeau';
     var s = $('#cmd-support'); s.innerHTML = '';
-    [['poster', 'Poster'], ['tee', 'T-shirt'], ['sweat', 'Sweat']].forEach(function (x) {
-      s.appendChild(bouton(x[1], etat.support === x[0], function () { etat.support = x[0]; rendre(); }));
-    });
+    dispo.forEach(function (x) { s.appendChild(bouton(nomSupport(x), etat.support === x, function () { etat.support = x; etat.qte = 1; rendre(); })); });
     var op = $('#cmd-options'); op.innerHTML = '';
-    var h = document.createElement('h3');
-    if (etat.support === 'poster') {
-      h.textContent = 'Format'; op.appendChild(h);
-      var rang = document.createElement('div'); rang.className = 'cmd-rang';
-      o.posters.forEach(function (t) {
-        var k = 'poster-' + t;
-        rang.appendChild(bouton(NOMS_POSTER[k], etat.taille === k, function () { etat.taille = k; rendre(); }, tarifs[k].prix + ' €'));
+    if (o.motif && CHAPEAUX.some(function (c) { return dispo.indexOf(c) < 0; }) && !dispo.some(function (c) { return CHAPEAUX.indexOf(c) >= 0; }))
+      op.appendChild(note(T('Les casquettes et chapeaux ne sont pas livrés dans ce pays.')));
+    if (o.motif && !chapeau()) {                     // logo, esquisse : trois tailles de motif sur le textile
+      op.appendChild(titre(T('Taille du motif')));
+      var rt = rang();
+      [['grand', T('Grand')], ['moyen', T('Moyen')], ['coeur', T('Petit, côté cœur')]].forEach(function (x) {
+        rt.appendChild(bouton(x[1], o.taille_motif === x[0], function () {
+          o = tous.filter(function (y) { return y.motif === o.motif && y.taille_motif === x[0]; })[0];
+          imgC.src = B.base + o.img.replace(/^(\.\.\/)+/, ''); imgF.src = B.base + o.img_fonce.replace(/^(\.\.\/)+/, ''); rendre();
+        }));
       });
-      op.appendChild(rang);
-      var n = document.createElement('p'); n.className = 'cmd-note';
-      n.textContent = 'Papier mat 200 g. L\'œuvre est imprimée entière : quand ses proportions diffèrent du format, un fond ' +
-        (o.fond === 'noir' ? 'noir' : 'blanc') + ' la complète.' + (o.posters.length < 3 ? ' Les plus grands formats ne sont proposés que si l\'image de l\'œuvre est assez fine pour eux.' : '');
-      op.appendChild(n);
-    } else {
-      h.textContent = 'Couleur du vêtement'; op.appendChild(h);
-      var rang2 = document.createElement('div'); rang2.className = 'cmd-rang';
-      Object.keys(tarifs[etat.support].couleurs).forEach(function (c) {
-        var bt = bouton('<i style="background:' + COULEURS[c] + '"></i>' + tarifs[etat.support].couleurs[c].nom, etat.couleur[etat.support] === c,
-          function () { etat.couleur[etat.support] = c; rendre(); });
-        rang2.appendChild(bt);
-      });
-      op.appendChild(rang2);
-      var n2 = document.createElement('p'); n2.className = 'cmd-note';
-      n2.textContent = (etat.support === 'tee' ? 'T-shirt unisexe col rond, coton.' : 'Sweat unisexe col rond, molleton.') + ' Tailles S à XXL : la taille se choisit à l\'étape du paiement.';
-      op.appendChild(n2);
+      op.appendChild(rt);
     }
-    $('#cmd-prix').textContent = prixDe() + ' €';
-    liens(); dessiner();
+    if (etat.support === 'poster') {
+      var formats = o.posters.map(function (f) { return 'poster-' + f; }).filter(function (k) { return B.prixDe(k, '-') !== null; });
+      if (formats.indexOf(etat.format) < 0) etat.format = formats[formats.length > 1 ? 1 : 0];
+      op.appendChild(titre(T('Format')));
+      var rg = rang();
+      formats.forEach(function (k) { rg.appendChild(bouton(NOMS_POSTER[k], etat.format === k, function () { etat.format = k; rendre(); }, B.format(B.prixDe(k, '-')))); });
+      op.appendChild(rg);
+      op.appendChild(note((o.fond === 'noir' ? T('Papier mat 200 g. L\'œuvre est imprimée entière : quand ses proportions diffèrent du format, un fond noir la complète.')
+        : T('Papier mat 200 g. L\'œuvre est imprimée entière : quand ses proportions diffèrent du format, un fond blanc la complète.')) + (o.posters.length < 3 ? T(' Les plus grands formats ne sont proposés que si l\'image de l\'œuvre est assez fine pour eux.') : '')));
+    } else {
+      var couls = B.couleursDe(etat.support);
+      if (couls.indexOf(etat.couleur[etat.support]) < 0) etat.couleur[etat.support] = couls[0];
+      op.appendChild(titre(chapeau() ? T('Couleur') : T('Couleur du vêtement')));
+      var rc = rang();
+      couls.forEach(function (c) {
+        rc.appendChild(bouton('<i style="background:' + (TEINTES[c] || '#ccc') + '"></i>' + C.couleur(p, c, B.langue).replace(/^./, function (m) { return m.toUpperCase(); }),
+          etat.couleur[etat.support] === c, function () { etat.couleur[etat.support] = c; majImageChapeau(); rendre(); }));
+      });
+      op.appendChild(rc);
+      var tailles = p.tailles[etat.support];
+      if (tailles) {
+        if (tailles.indexOf(etat.taille[etat.support]) < 0) etat.taille[etat.support] = tailles[tailles.length > 2 ? 1 : 1];
+        op.appendChild(titre(T('Taille')));
+        var rtl = rang();
+        tailles.forEach(function (t) { rtl.appendChild(bouton(t, etat.taille[etat.support] === t, function () { etat.taille[etat.support] = t; rendre(); })); });
+        op.appendChild(rtl);
+      }
+      op.appendChild(note({ tee: T('T-shirt unisexe col rond, coton.'), sweat: T('Sweat unisexe col rond, molleton.'),
+        'casquette-brodee': T('Le motif est brodé, entier, sur le devant.'), 'bob-brode': T('Le motif est brodé, entier, sur le devant.'), 'bonnet-brode': T('Le motif est brodé, entier, sur le devant.'),
+        'casquette-imprimee': T('Le motif est imprimé sur le devant, en longueur : le dessin à gauche, la signature Lechuza à droite.'),
+        'bob-imprime': T('Le motif est imprimé sur le devant, en longueur : le dessin à gauche, la signature Lechuza à droite.') }[etat.support] || ''));
+    }
+    majImageChapeau();
+    var q = $('#cmd-qte'); q.innerHTML = '';
+    q.appendChild(bouton('−', false, function () { etat.qte = Math.max(1, etat.qte - 1); rendre(); }));
+    var n = document.createElement('span'); n.textContent = etat.qte; q.appendChild(n);
+    q.appendChild(bouton('+', false, function () { etat.qte = Math.min(20, etat.qte + 1); rendre(); }));
+    var unit = etat.support === 'poster' ? B.prixDe(etat.format, '-') : B.prixDe(etat.support, etat.couleur[etat.support]);
+    $('#cmd-prix').textContent = unit === null ? '' : B.format(unit * etat.qte);
+    $('#cmd-ajouter').textContent = etat.pour === 'cadeau' ? T('Ajouter au panier, pour offrir') : T('Ajouter au panier');
+    $('#cmd-apercu-note').textContent = chapeau() ? T('Photo d\'exemple du fabricant : la couleur et le motif suivent votre choix.') : T('Aperçu indicatif : les proportions et le fond sont ceux du tirage.');
+    dessiner();
+  }
+  function majImageChapeau() {
+    if (!chapeau()) return;
+    var src = B.image({ art: etat.support, coul: etat.couleur[etat.support], oid: o.motif });
+    if (imgH.getAttribute('src') !== src) imgH.src = src;
+  }
+  function ajouter() {
+    var l = { oid: chapeau() ? o.motif : o.id, art: article(), coul: etat.support === 'poster' ? '' : etat.couleur[etat.support],
+      taille: (B.prix().tailles[etat.support] && etat.taille[etat.support]) || '', qte: etat.qte, titre: o.titre,
+      img: (etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
+    B.ajouter(l);
+    if (etat.pour === 'cadeau') localStorage.setItem('lechuza-cadeau', 'true');
+    var a = $('#cmd-ajoute'); a.hidden = false;
+    a.querySelector('span').textContent = etat.qte + ' × ' + nomSupport(etat.support) + T(' ajouté au panier.');
   }
   function demarrer() {
     var id = new URLSearchParams(location.search).get('o');
-    Promise.all([fetch('oeuvres.json').then(function (r) { return r.json(); }), fetch('tirages.json').then(function (r) { return r.json(); })])
-      .then(function (d) {
-        o = d[0].filter(function (x) { return x.id === id; })[0]; tarifs = d[1];
-        if (!o) { $('#commande').innerHTML = '<p class="cmd-absente">Cette œuvre est introuvable. <a href="index.html#oeuvres">Revenir aux œuvres</a></p>'; return; }
-        document.title = 'Imprimer « ' + o.titre + ' » · Lechuza';
-        $('#cmd-titre').textContent = o.titre; $('#cmd-tech').textContent = o.tech;
-        etat.taille = 'poster-' + o.posters[o.posters.length > 1 ? 1 : 0];
-        // lien direct vers un choix : ?o=<oeuvre>&s=tee|sweat|poster&f=50x70&c=noir&pour=cadeau
-        var q = new URLSearchParams(location.search);
-        if (['poster', 'tee', 'sweat'].indexOf(q.get('s')) >= 0) etat.support = q.get('s');
-        if (q.get('f') && o.posters.indexOf(q.get('f')) >= 0) etat.taille = 'poster-' + q.get('f');
-        if (q.get('c') && (etat.support === 'tee' || etat.support === 'sweat') && tarifs[etat.support].couleurs[q.get('c')]) etat.couleur[etat.support] = q.get('c');
-        if (q.get('pour') === 'cadeau') etat.pour = 'cadeau';
-        img.onload = dessiner; img.src = o.img; rendre();
-        addEventListener('resize', dessiner);
-      });
+    fetch('oeuvres.json').then(function (r) { return r.json(); }).then(function (d) {
+      tous = d; o = d.filter(function (x) { return x.id === id; })[0];
+      if (!o) { $('#commande').innerHTML = '<p class="cmd-absente">' + T('Cette œuvre est introuvable.') + ' <a href="index.html#oeuvres">' + T('Revenir aux œuvres') + '</a></p>'; return; }
+      document.title = T('Imprimer « ') + o.titre + T(' » · Lechuza');
+      $('#cmd-titre').textContent = o.titre; $('#cmd-tech').textContent = o.tech;
+      // lien direct vers un choix : ?o=<oeuvre>&s=tee|sweat|poster|casquette-brodee...&f=50x70&c=noir&pour=cadeau
+      var q = new URLSearchParams(location.search);
+      etat.support = o.posters.length ? 'poster' : 'tee';
+      if (q.get('s')) etat.support = q.get('s');
+      if (q.get('f') && o.posters.indexOf(q.get('f')) >= 0) etat.format = 'poster-' + q.get('f');
+      if (q.get('c')) etat.couleur[etat.support] = q.get('c');
+      if (q.get('pour') === 'cadeau') etat.pour = 'cadeau';
+      imgC.onload = imgF.onload = imgH.onload = dessiner;
+      imgC.src = o.img; if (o.img_fonce) imgF.src = o.img_fonce;
+      $('#cmd-ajouter').onclick = ajouter;
+      B.pret(function () { rendre(); document.addEventListener('lechuza-pays', rendre); });
+      addEventListener('resize', dessiner);
+    });
   }
   demarrer();
 })();

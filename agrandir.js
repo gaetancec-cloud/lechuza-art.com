@@ -6,8 +6,9 @@
 // boutons + et -, touches + et -. Une fois zoomee, l'oeuvre se deplace en la faisant glisser.
 // Les papiers et les toiles ont une version fine (data-hd) chargee pour le zoom.
 (function () {
-  var CIBLES = '.oeuvre .cadre img, .grille-sculptures img, .mosaique img, .numeriques img';
-  var SECTIONS = '.grille, .grille-sculptures, .mosaique, .numeriques, .boutique-textile';
+  var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };   // traduction (pages en/ et es/)
+  var CIBLES = '.oeuvre .cadre img, .grille-sculptures img, .mosaique img, .numeriques img, .bande-portraits img, .triptyque img';
+  var SECTIONS = '.grille, .grille-sculptures, .mosaique, .numeriques, .boutique-textile, .bande-portraits, .triptyque';
   var ZMAX = 6;
   var fond, image, legende, liste = [], pos = 0, retour = null;
   var z = 1, tx = 0, ty = 0, base = null;          // zoom courant et decalage, en pixels ecran
@@ -18,22 +19,27 @@
   // sur la grille, chaque sculpture annonce ses angles de vue
   Array.prototype.forEach.call(document.querySelectorAll('.grille-sculptures img[data-vues]'), function (img) {
     var n = img.getAttribute('data-vues').split('|').length, c = img.parentNode.querySelector('.cartel');
-    if (c && n > 1) { var e = document.createElement('em'); e.className = 'nb-vues'; e.textContent = '↻ ' + n + ' vues'; c.appendChild(e); }
+    if (c && n > 1) { var e = document.createElement('em'); e.className = 'nb-vues'; e.textContent = '↻ ' + n + T(' vues'); c.appendChild(e); }
   });
   function titreDe(img) {
     var c = img.closest('.oeuvre, .grille-sculptures > a, figure');
     if (c) {
-      var t = c.querySelector('h3, .cartel b, figcaption'), d = c.querySelector('.tech, .cartel span');
-      return [t ? t.textContent.trim() : '', d ? d.textContent.trim() : ''];
+      var t = c.querySelector('h3, .cartel b, figcaption'), d = c.querySelector('.tech, .cartel span, figcaption small');
+      var tt = t ? (t.firstChild && t.firstChild.nodeType === 3 && d && t.contains(d) ? t.firstChild.nodeValue : t.textContent) : '';
+      return [tt.trim(), d ? d.textContent.trim() : ''];
     }
     // Instantaneite : pas de titre par oeuvre, on reprend le nom de la serie et sa technique
-    if (img.closest('.mosaique')) return [img.alt || 'Instantanéité', 'Acrylique sur papier · 36 × 26 cm'];
+    if (img.closest('.mosaique')) return [img.alt || T('Instantanéité'), T('Acrylique sur papier · 36 × 26 cm')];
+    if (img.closest('.triptyque')) return [img.alt, T('Toile · 50 × 50 cm · 2025')];
     return [img.alt || '', ''];
   }
 
   // --- zoom ---
+  // dessin numerique : ses pixels nets quand il est agrandi au-dela de sa taille d'origine (lisse quand il est reduit)
+  function nettete() { image.classList.toggle('pixels', /hd-num-/.test(image.src) && image.getBoundingClientRect().width > image.naturalWidth); }
   function appliquer() {
     image.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+    nettete();
     fond.classList.toggle('zoomee', z > 1.001);
   }
   function borner() {
@@ -66,12 +72,13 @@
       var pv = img.getAttribute('data-vignettes').split('|');
       prech = vues.map(function (u) { var i = new Image(); i.src = u; return i; });   // angles precharges : rotation fluide
       pv.forEach(function (u, i) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'v-angle'; b.setAttribute('aria-label', 'Angle ' + (i + 1));
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'v-angle'; b.setAttribute('aria-label', T('Angle ') + (i + 1));
         b.innerHTML = '<img alt="" src="' + u + '">'; b.onclick = function () { arreterTour(); voirAngle(i); };
         bandeau.appendChild(b);
       });
       image.src = vues[angle];
     } else image.src = img.getAttribute('data-hd') || img.currentSrc || img.src;
+    image.onload = nettete;
     image.alt = t[0];
     fond.classList.toggle('a-vues', !!vues); marquerAngle();
     legende.innerHTML = '';
@@ -81,7 +88,7 @@
     if (!img.closest('.boutique-textile')) {
       var id = img.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-');
       var l = document.createElement('a'); l.className = 'v-tirage'; l.href = 'commander.html?o=' + encodeURIComponent(id);
-      l.textContent = 'Imprimer cette œuvre · poster, t-shirt, sweat'; legende.appendChild(l);
+      l.textContent = T('Imprimer cette œuvre · poster, t-shirt, sweat'); legende.appendChild(l);
     }
     fond.classList.toggle('seule', liste.length < 2);
   }
@@ -104,14 +111,14 @@
 
   function construire() {
     fond = document.createElement('div'); fond.className = 'visionneuse'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true');
-    fond.innerHTML = '<button type="button" class="v-fermer" aria-label="Fermer">×</button>' +
-      '<div class="v-zoom"><button type="button" class="v-moins" aria-label="Dézoomer">−</button>' +
-      '<button type="button" class="v-plus" aria-label="Zoomer">+</button></div>' +
-      '<button type="button" class="v-prec" aria-label="Œuvre précédente">‹</button>' +
+    fond.innerHTML = '<button type="button" class="v-fermer" aria-label="' + T('Fermer') + '">×</button>' +
+      '<div class="v-zoom"><button type="button" class="v-moins" aria-label="' + T('Dézoomer') + '">−</button>' +
+      '<button type="button" class="v-plus" aria-label="' + T('Zoomer') + '">+</button></div>' +
+      '<button type="button" class="v-prec" aria-label="' + T('Œuvre précédente') + '">‹</button>' +
       '<figure><img alt="" draggable="false"><figcaption></figcaption></figure>' +
-      '<button type="button" class="v-suiv" aria-label="Œuvre suivante">›</button>' +
-      '<div class="v-vues"><button type="button" class="v-tourner">↻ Tourner</button><div class="v-angles"></div>' +
-      '<span class="v-aide">Glissez sur la sculpture pour tourner autour</span></div>';
+      '<button type="button" class="v-suiv" aria-label="' + T('Œuvre suivante') + '">›</button>' +
+      '<div class="v-vues"><button type="button" class="v-tourner">↻ ' + T('Tourner') + '</button><div class="v-angles"></div>' +
+      '<span class="v-aide">' + T('Glissez sur la sculpture pour tourner autour') + '</span></div>';
     document.body.appendChild(fond);
     image = fond.querySelector('figure img'); legende = fond.querySelector('figcaption');
     bandeau = fond.querySelector('.v-angles'); bTourner = fond.querySelector('.v-tourner'); bTourner.onclick = tourner;
