@@ -241,16 +241,20 @@
 (function () {
   var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
   var bulle = null, minuterie = null;
-  function annoncer(adresse) {
+  function annoncer(texte) {
     if (!bulle) { bulle = document.createElement('div'); bulle.className = 'adresse-copiee'; bulle.setAttribute('role', 'status'); document.body.appendChild(bulle); }
-    bulle.textContent = T('Adresse copiée :') + ' ' + adresse;
+    bulle.textContent = texte;
     bulle.classList.add('visible'); clearTimeout(minuterie);
-    minuterie = setTimeout(function () { bulle.classList.remove('visible'); }, 4500);
+    minuterie = setTimeout(function () { bulle.classList.remove('visible'); }, 5000);
+  }
+  function ancienneCopie(adresse) {
+    var t = document.createElement('textarea'); t.value = adresse; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); return ok;
   }
   function copier(adresse) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(adresse).then(function () { annoncer(adresse); }, function () {});
-    var t = document.createElement('textarea'); t.value = adresse; t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select(); try { if (document.execCommand('copy')) annoncer(adresse); } catch (x) {} t.remove();
+    var reussi = function () { annoncer(T('Adresse copiée :') + ' ' + adresse); };
+    var rate = function () { if (ancienneCopie(adresse)) reussi(); else annoncer(T('Notre adresse :') + ' ' + adresse); };   // copie refusee : l'adresse reste lisible
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(adresse).then(reussi, rate); else rate();
   }
   document.addEventListener('click', function (ev) {
     if (ev.defaultPrevented || ev.button !== 0) return;
