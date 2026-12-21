@@ -505,6 +505,21 @@ select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6p
   .bandeau span:first-child { white-space: normal; }
 }
 
+/* en-tête sur les largeurs d'ordinateur portable (22/12) : depuis le bouton panier, le menu passait sur deux lignes entre 981 et 1 149 px */
+.menu a, .marque small { white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1149px) {
+  .entete { gap: 14px; padding-left: 22px; padding-right: 22px; }
+  .marque { gap: 9px; flex-shrink: 0; }
+  .marque .colombe { width: 58px; }
+  .marque .mot { width: 114px; }
+  .marque small { font-size: 10px; letter-spacing: .15em; }
+  .menu { gap: 15px; }
+  .menu a { font-size: 14.5px; }
+  .langues { margin-left: 6px; gap: 0; }
+  .langues a { padding: 4px 5px; }
+  .entete .bouton-boutique { flex-shrink: 0; }
+}
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }
