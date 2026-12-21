@@ -12,7 +12,7 @@
   var fond, image, legende, liste = [], pos = 0, retour = null;
   var z = 1, tx = 0, ty = 0, base = null;          // zoom courant et decalage, en pixels ecran
   // Angles de vue d'une sculpture (data-vues) : glisser horizontalement fait tourner, « Tourner » anime.
-  var vues = null, angle = 0, bandeau, tourneur = null, bTourner, prech = [];
+  var vues = null, angle = 0, depart = 0, bandeau, tourneur = null, bTourner, prech = [];
 
   function visible(el) { return el.offsetParent !== null; }
   // sur la grille, chaque sculpture annonce ses angles de vue
@@ -62,7 +62,7 @@
     vues = img.getAttribute('data-vues') ? img.getAttribute('data-vues').split('|') : null;
     bandeau.innerHTML = '';
     if (vues) {
-      angle = parseInt(img.getAttribute('data-vue-depart'), 10) || 0;
+      angle = depart = parseInt(img.getAttribute('data-vue-depart'), 10) || 0;   // toujours l'angle de presentation en arrivant
       var pv = img.getAttribute('data-vignettes').split('|');
       prech = vues.map(function (u) { var i = new Image(); i.src = u; return i; });   // angles precharges : rotation fluide
       pv.forEach(function (u, i) {
@@ -84,8 +84,11 @@
   function arreterTour() { if (tourneur) { clearInterval(tourneur); tourneur = null; } if (bTourner) bTourner.classList.remove('en-cours'); }
   function tourner() {
     if (tourneur) { arreterTour(); return; }
+    // un tour complet qui se termine sur l'angle de presentation (sa demande du 21/12)
+    var restant = vues.length + (depart - angle + vues.length) % vues.length - 1;   // tour entier, puis jusqu'a l'angle de presentation
     bTourner.classList.add('en-cours'); voirAngle(angle + 1);
-    tourneur = setInterval(function () { voirAngle(angle + 1); }, 1100);
+    if (restant <= 0) { arreterTour(); return; }
+    tourneur = setInterval(function () { voirAngle(angle + 1); if (--restant <= 0) arreterTour(); }, 1100);
   }
   function aller(d) { pos = (pos + d + liste.length) % liste.length; montrer(); }
   function fermer() {
