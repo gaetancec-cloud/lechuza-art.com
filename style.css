@@ -342,6 +342,17 @@ html.visionneuse-ouverte { overflow: hidden; }
   .visionneuse figcaption { padding: 0 44px; }
   .visionneuse figcaption b { font-size: 20px; }
 }
+/* Zoom dans la visionneuse (21/12/2026) */
+.visionneuse { touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.visionneuse figure { position: relative; z-index: 1; }
+.visionneuse img { transform-origin: 0 0; cursor: zoom-in; will-change: transform; }
+.visionneuse.zoomee img { cursor: grab; box-shadow: none; }
+.visionneuse.zoomee img:active { cursor: grabbing; }
+.visionneuse.zoomee figcaption, .visionneuse.zoomee .v-prec, .visionneuse.zoomee .v-suiv { visibility: hidden; }
+.visionneuse button { z-index: 2; }
+.visionneuse .v-zoom { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; gap: 8px; }
+.visionneuse .v-zoom button { position: static; width: 46px; height: 46px; padding: 0; font-size: 30px; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+.visionneuse .v-zoom button:hover { background: rgba(255, 255, 255, .22); }
 
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
