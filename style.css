@@ -306,6 +306,19 @@ section.bloc { padding: 90px 0; position: relative; }
 .nuit .voir-plus { color: #f4efe6; }
 .nuit .voir-plus:hover { background: #f4efe6; color: #18161a; border-color: #f4efe6; }
 
+/* Sculptures sur tablette et telephone (21/12/2026, sa remarque : elles se chevauchaient et le titre couvrait
+   la sculpture). La case prend la forme de la photo, la sculpture est montree entiere sur le noir du studio,
+   et le cartel passe SOUS l'image au lieu d'etre pose dessus. */
+@media (max-width: 980px) {
+  .grille-sculptures { grid-auto-rows: auto; align-items: start; }
+  .grille-sculptures a:first-child { grid-row: auto; }
+  .grille-sculptures img { height: auto; aspect-ratio: 4 / 5; object-fit: contain; background: #000; }
+  .grille-sculptures a:hover img { transform: none; }
+  .grille-sculptures .cartel { position: static; padding: 12px 14px 14px; background: #000; }
+  .grille-sculptures .cartel b { font-size: 20px; }
+  .grille-sculptures .cartel span { font-size: 13px; }
+}
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }
