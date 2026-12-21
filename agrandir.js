@@ -87,6 +87,9 @@
     // chaque oeuvre mene a ses tirages : poster, t-shirt, sweat (sa demande du 21/12/2026)
     if (!img.closest('.boutique-textile')) {
       var id = img.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+      // 22/12 : une oeuvre retiree de la vente (photo a refaire) n'est pas dans le catalogue : pas de bouton
+      var cat = window.LECHUZA_B && window.LECHUZA_B.catalogue && window.LECHUZA_B.catalogue();
+      if (cat && Object.keys(cat).length && !cat[id]) { fond.classList.toggle('seule', liste.length < 2); return; }
       var l = document.createElement('a'); l.className = 'v-tirage'; l.href = 'commander.html?o=' + encodeURIComponent(id);
       l.textContent = T('Imprimer cette œuvre · poster, t-shirt, sweat'); legende.appendChild(l);
     }

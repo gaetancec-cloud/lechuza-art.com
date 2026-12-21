@@ -41,7 +41,7 @@
     if (r.cadeau) {
       var s = $('#offert-choix'), choix = [];
       r.lignes.forEach(function (x) { if (cat[x.oid].p.indexOf('50x70') >= 0 && choix.indexOf(x.oid) < 0) choix.push(x.oid); });
-      ['hiver-cote-azur', 'colombe-chat', 'num-mer-jolie'].forEach(function (o) { if (cat[o] && choix.indexOf(o) < 0) choix.push(o); });
+      ['madonne-citrons', 'colombe-chat', 'gingers'].forEach(function (o) { if (cat[o] && choix.indexOf(o) < 0) choix.push(o); });
       s.innerHTML = choix.map(function (o) { return '<option value="' + o + '">' + (cat[o].titre || o).replace(/</g, '&lt;') + '</option>'; }).join('');
       s.value = r.cadeau.oid; s.onchange = function () { offert = s.value; rendre(); };
     }

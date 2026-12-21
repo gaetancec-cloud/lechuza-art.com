@@ -68,7 +68,7 @@
     if (r.nb >= prix.cadeau.des) {
       var choix = opt.offert && catalogue[opt.offert] && catalogue[opt.offert].p.indexOf(prix.cadeau.article.slice(7)) >= 0 ? opt.offert : null;
       if (!choix) r.lignes.some(function (l) { var o = catalogue[l.oid]; if (o.p.indexOf(prix.cadeau.article.slice(7)) >= 0) { choix = l.oid; return true; } return false; });
-      r.cadeau = { art: prix.cadeau.article, oid: choix || 'hiver-cote-azur' };
+      r.cadeau = { art: prix.cadeau.article, oid: choix || 'madonne-citrons' };
     }
     r.total = r.sousTotal + r.port;
     return r;
