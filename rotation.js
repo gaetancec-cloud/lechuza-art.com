@@ -1,5 +1,5 @@
 // Galerie : chaque section montre quelques oeuvres en facade, qui changent chaque lundi,
-// et un bouton « Voir plus » deplie toute la section (21/12/2026).
+// et un bouton « Voir plus » deplie la section (21/12/2026). Avec data-pas, il deplie par paquets.
 // Calcule dans le navigateur d'apres la date : rien a republier chaque semaine.
 (function () {
   var d = new Date();
@@ -10,22 +10,34 @@
     var items = Array.prototype.slice.call(bloc.children);
     var n = items.length, k = parseInt(bloc.getAttribute('data-facade'), 10);
     if (!(k > 0) || n <= k) return;
+    var pas = parseInt(bloc.getAttribute('data-pas'), 10) || n - k;
     var debut = (semaine * k) % n;
-    items.slice(debut).concat(items.slice(0, debut)).forEach(function (el, i) {
+    var ordre = items.slice(debut).concat(items.slice(0, debut));
+    ordre.forEach(function (el, i) {
       bloc.appendChild(el);
       if (i >= k) el.classList.add('en-reserve');
     });
     bloc.classList.add('a-facade');
+    var montres = k;
     var ligne = document.createElement('div'); ligne.className = 'ligne-voir-plus';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'voir-plus';
-    var plus = 'Voir plus (' + (n - k) + ')';
-    b.textContent = plus; b.setAttribute('aria-expanded', 'false');
+    function libelle() {
+      b.textContent = montres >= n ? 'Voir moins' : 'Voir plus (' + (n - montres) + ')';
+      b.setAttribute('aria-expanded', montres > k ? 'true' : 'false');
+    }
     b.addEventListener('click', function () {
-      var ouvert = bloc.classList.toggle('ouvert');
-      b.textContent = ouvert ? 'Voir moins' : plus;
-      b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
-      if (!ouvert && bloc.getBoundingClientRect().top < 0) bloc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (montres >= n) {
+        for (var i = k; i < n; i++) ordre[i].classList.add('en-reserve');
+        montres = k;
+        if (bloc.getBoundingClientRect().top < 0) bloc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        var fin = Math.min(n, montres + pas);
+        for (var j = montres; j < fin; j++) ordre[j].classList.remove('en-reserve');
+        montres = fin;
+      }
+      libelle();
     });
+    libelle();
     ligne.appendChild(b); bloc.parentNode.insertBefore(ligne, bloc.nextSibling);
   });
 })();
