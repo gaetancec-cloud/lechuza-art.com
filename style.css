@@ -319,6 +319,30 @@ section.bloc { padding: 90px 0; position: relative; }
   .grille-sculptures .cartel span { font-size: 13px; }
 }
 
+/* Visionneuse : l'oeuvre en grand au clic (21/12/2026) */
+.oeuvre .cadre, .grille-sculptures > a, .mosaique img, .numeriques img { cursor: zoom-in; }
+.numeriques img { object-fit: contain; }   /* la vignette montre tout le dessin, rien n'est coupe */
+.visionneuse { position: fixed; inset: 0; z-index: 1000; background: rgba(12, 11, 14, .95); display: none; align-items: center; justify-content: center; }
+.visionneuse.ouverte { display: flex; }
+html.visionneuse-ouverte { overflow: hidden; }
+.visionneuse figure { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 56px 72px 20px; box-sizing: border-box; }
+.visionneuse img { max-width: 100%; max-height: calc(100% - 64px); object-fit: contain; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.visionneuse figcaption { color: #f3eee6; text-align: center; margin-top: 14px; min-height: 50px; }
+.visionneuse figcaption b { display: block; font-family: var(--titre); font-style: italic; font-weight: 500; font-size: 24px; }
+.visionneuse figcaption span { font-size: 14px; color: #bdb5c2; }
+.visionneuse button { position: absolute; background: none; border: 0; color: #f3eee6; cursor: pointer; font-size: 46px; line-height: 1; padding: 10px 16px; opacity: .85; }
+.visionneuse button:hover, .visionneuse button:focus-visible { opacity: 1; }
+.visionneuse .v-fermer { top: 6px; right: 10px; font-size: 42px; }
+.visionneuse .v-prec { left: 6px; top: 50%; transform: translateY(-50%); }
+.visionneuse .v-suiv { right: 6px; top: 50%; transform: translateY(-50%); }
+.visionneuse.seule .v-prec, .visionneuse.seule .v-suiv { display: none; }
+@media (max-width: 560px) {
+  .visionneuse figure { padding: 52px 8px 14px; }
+  .visionneuse .v-prec, .visionneuse .v-suiv { top: auto; bottom: 8px; transform: none; font-size: 40px; }
+  .visionneuse figcaption { padding: 0 44px; }
+  .visionneuse figcaption b { font-size: 20px; }
+}
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }
