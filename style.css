@@ -520,6 +520,14 @@ select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6p
   .entete .bouton-boutique { flex-shrink: 0; }
 }
 
+/* choix pour écrire à l'artiste (22/12) */
+.ecrire-fond { position: fixed; inset: 0; z-index: 1000; background: rgba(30, 20, 40, .45); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.ecrire { position: relative; background: var(--papier, #fbf7f0); border-radius: 16px; padding: 28px 26px 24px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+.ecrire h3 { margin: 0; font-size: 21px; }
+.ecrire-adresse { margin: 0 0 6px; color: var(--gris); font-size: 15px; word-break: break-all; }
+.ecrire .bouton { justify-content: center; width: 100%; }
+.ecrire-fermer { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--gris); cursor: pointer; padding: 6px; }
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }

@@ -234,3 +234,51 @@
     fond.querySelector('.v-fermer').focus();
   });
 })();
+
+// Ecrire a l'artiste (22/12/2026, sa remarque : « écrire à l'artiste ne fonctionne pas »).
+// Un lien mailto n'ouvre rien sur un ordinateur sans logiciel de messagerie (Gmail lu dans le navigateur) :
+// chaque lien e-mail du site ouvre un petit choix — Gmail, Outlook, l'application de messagerie, copier l'adresse.
+(function () {
+  var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
+  var boite = null;
+  function fermer() { if (boite) { boite.remove(); boite = null; } }
+  function ouvrir(href) {
+    fermer();
+    var u = href.replace(/^mailto:/i, ''), q = u.indexOf('?');
+    var adresse = decodeURIComponent(q < 0 ? u : u.slice(0, q));
+    var objet = ''; if (q >= 0) { var m = /(?:^|&)subject=([^&]*)/i.exec(u.slice(q + 1)); if (m) objet = decodeURIComponent(m[1].replace(/\+/g, ' ')); }
+    var e = encodeURIComponent;
+    var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + e(adresse) + (objet ? '&su=' + e(objet) : '');
+    var outlook = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + e(adresse) + (objet ? '&subject=' + e(objet) : '');
+    boite = document.createElement('div');
+    boite.className = 'ecrire-fond';
+    boite.innerHTML = '<div class="ecrire" role="dialog" aria-modal="true" aria-label="' + T('Écrire à l\'artiste') + '">' +
+      '<button type="button" class="ecrire-fermer" aria-label="' + T('Fermer') + '">×</button>' +
+      '<h3>' + T('Écrire à l\'artiste') + '</h3>' +
+      '<p class="ecrire-adresse"></p>' +
+      '<a class="bouton plein" target="_blank" rel="noopener" href="' + gmail + '">' + T('Écrire avec Gmail') + '</a>' +
+      '<a class="bouton" target="_blank" rel="noopener" href="' + outlook + '">' + T('Écrire avec Outlook') + '</a>' +
+      '<a class="bouton" href="' + href.replace(/"/g, '&quot;') + '" data-direct="1">' + T('Ouvrir ma messagerie') + '</a>' +
+      '<button type="button" class="bouton ecrire-copier">' + T('Copier l\'adresse') + '</button>' +
+      '</div>';
+    boite.querySelector('.ecrire-adresse').textContent = adresse;
+    document.body.appendChild(boite);
+    boite.addEventListener('click', function (ev) {
+      if (ev.target === boite || ev.target.closest('.ecrire-fermer')) { fermer(); return; }
+      var c = ev.target.closest('.ecrire-copier');
+      if (c) {
+        var ok = function () { c.textContent = T('Adresse copiée'); };
+        if (navigator.clipboard) navigator.clipboard.writeText(adresse).then(ok, function () {}); 
+        else { var t = document.createElement('textarea'); t.value = adresse; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} t.remove(); }
+      } else if (ev.target.closest('a')) setTimeout(fermer, 300);
+    });
+    boite.querySelector('.bouton.plein').focus();
+  }
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="mailto:"]');
+    if (!a || a.hasAttribute('data-direct')) return;
+    ev.preventDefault(); ouvrir(a.getAttribute('href'));
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fermer(); });
+})();
