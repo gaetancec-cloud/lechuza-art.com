@@ -6,6 +6,30 @@
   var RAISONS = { zone: T("Cet article n'est pas livré dans ce pays : retirez-le ou changez de pays."), format: T("Ce format n'existe pas pour cette œuvre."),
     couleur: T("Cette couleur n'est pas livrée dans ce pays."), taille: T('Taille à choisir.'), oeuvre: T('Œuvre introuvable.'), motif: T('Ce motif ne se fait pas sur cet article.') };
   var offert = null;
+  // « Pour offrir » (22/12/2026) : le nom et l'adresse de la personne, saisis ici, partent tels quels chez l'imprimeur et
+  // sur l'etiquette du transporteur. Gardes le temps de la visite seulement (sessionStorage).
+  var ETATS = { US: 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY', CA: 'AB BC MB NB NL NS NT NU ON PE QC SK YT', AU: 'ACT NSW NT QLD SA TAS VIC WA' };
+  var CLE_DEST = 'lechuza-destinataire';
+  function champs() { return [].slice.call(document.querySelectorAll('#pn-dest [data-d]')); }
+  function lireDest() { var d = {}; champs().forEach(function (c) { d[c.getAttribute('data-d')] = c.value.trim(); }); if (!ETATS[B.pays()]) d.etat = ''; return d; }
+  function rendreDest() {
+    var oui = $('#pn-cadeau').checked, pays = B.pays(), e = $('#pn-etat'), s = e.querySelector('select');
+    $('#pn-dest').hidden = !oui; e.hidden = !ETATS[pays];
+    if (s.getAttribute('data-pays-etats') !== pays) {
+      var garde = s.value || (JSON.parse(sessionStorage.getItem(CLE_DEST) || '{}').etat || ''); s.innerHTML = '<option value=""></option>';
+      (ETATS[pays] || '').split(' ').filter(Boolean).forEach(function (x) { var o = document.createElement('option'); o.value = o.textContent = x; s.appendChild(o); });
+      s.value = garde; if (s.selectedIndex < 0) s.value = ''; s.setAttribute('data-pays-etats', pays);
+    }
+    var sel = document.querySelector('.pn-pays select'), nom = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : pays;
+    document.querySelector('.pn-dest-pays').textContent = T('Pays de livraison :') + ' ' + nom;
+  }
+  function manques(noms) {
+    champs().forEach(function (c) { c.classList.toggle('manque', noms.indexOf(c.getAttribute('data-d')) >= 0); });
+    if (!noms.length) return false;
+    var m = $('#pn-message'); m.textContent = T('Complétez le nom et l\'adresse de la personne qui reçoit le cadeau.'); m.hidden = false;
+    var c = document.querySelector('#pn-dest .manque'); if (c) c.focus();
+    return true;
+  }
 
   function details(l) {
     var p = B.prix();
@@ -58,7 +82,7 @@
     var conseils = [];
     if (r.port && r.sousTotal < r.offertDes) conseils.push(T('Plus que') + ' ' + B.format(r.offertDes - r.sousTotal) + ' ' + T('pour la livraison offerte.'));
     var suivant = p.lots.filter(function (l) { return nb < l[0]; })[0];
-    if (suivant) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + T(suivant[0] - nb > 1 ? 'articles' : 'article') + ' : −' + suivant[1] + ' % ' + T('sur tout le panier.'));
+    if (suivant) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + ' : −' + suivant[1] + ' % ' + T('sur tout le panier.'));
     else if (nb < p.cadeau.des) conseils.push(T('Dès') + ' ' + p.cadeau.des + ' ' + T('articles, un poster 50 × 70 cm offert.'));
     $('#pn-conseil').textContent = conseils.join(' '); $('#pn-conseil').hidden = !conseils.length;
     $('#pn-payer').disabled = r.erreurs.length > 0;
@@ -68,14 +92,16 @@
     var ls = B.panier(); ls[i].qte = Math.max(1, Math.min(20, ls[i].qte + d)); B.enregistrer(ls); rendre();
   }
   function payer() {
-    var b = $('#pn-payer'), msg = $('#pn-message');
+    var b = $('#pn-payer'), msg = $('#pn-message'), cadeau = $('#pn-cadeau').checked, dest = cadeau ? lireDest() : undefined;
+    if (cadeau && manques(['nom', 'l1', 'ville'].concat(ETATS[B.pays()] ? ['etat'] : []).filter(function (k) { return !dest[k]; }))) return;
     b.disabled = true; msg.hidden = true; b.textContent = T('Ouverture du paiement…');
-    var corps = { pays: B.pays(), langue: B.langue, cadeau: $('#pn-cadeau').checked, offert: offert,
+    var corps = { pays: B.pays(), langue: B.langue, cadeau: cadeau, destinataire: dest, offert: offert,
       lignes: B.panier().map(function (l) { return { oid: l.oid, art: l.art, coul: l.coul, taille: l.taille, qte: l.qte, titre: (B.catalogue()[l.oid] || {}).titre || l.titre }; }) };
     fetch(B.paiement + '/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j.url) { location.href = j.url; return; }
+        if (j.champs) { manques(j.champs); b.disabled = false; b.textContent = T('Payer en toute sécurité'); return; }
         if (j.essai) { msg.textContent = 'Essai : ' + B.format(j.total, j.devise.toUpperCase()) + ' · ' + j.params.length + ' paramètres prêts pour Stripe.'; msg.hidden = false; window.LECHUZA_ESSAI = j; }
         else { msg.textContent = T('Le paiement n\'a pas pu s\'ouvrir. Réessayez, ou écrivez-nous.'); msg.hidden = false; }
         b.disabled = false; b.textContent = T('Payer en toute sécurité');
@@ -85,8 +111,14 @@
   B.pret(function () {
     $('#pn-payer').onclick = payer;
     $('#pn-cadeau').checked = !!JSON.parse(localStorage.getItem('lechuza-cadeau') || 'false');
-    $('#pn-cadeau').onchange = function () { localStorage.setItem('lechuza-cadeau', JSON.stringify(this.checked)); };
-    document.addEventListener('lechuza-pays', rendre);
+    $('#pn-cadeau').onchange = function () { localStorage.setItem('lechuza-cadeau', JSON.stringify(this.checked)); rendreDest(); };
+    var garde = JSON.parse(sessionStorage.getItem(CLE_DEST) || '{}');
+    champs().forEach(function (c) {
+      if (c.tagName === 'INPUT') c.value = garde[c.getAttribute('data-d')] || '';
+      c.addEventListener('input', function () { c.classList.remove('manque'); sessionStorage.setItem(CLE_DEST, JSON.stringify(lireDest())); });
+    });
+    document.addEventListener('lechuza-pays', function () { rendre(); rendreDest(); });
+    rendreDest();
     rendre();
   });
 })();

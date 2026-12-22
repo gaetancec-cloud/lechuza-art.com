@@ -556,6 +556,13 @@ select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6p
   .bandeau { font-size: min(13px, 3.1vw); letter-spacing: .02em; padding: 7px 4px; line-height: 21px; }
   .bandeau span:first-child { white-space: nowrap; margin: 0; }
 }
+/* « Pour offrir » : la personne qui recoit (22/12/2026). 16 px : en dessous, l'iPhone zoome dans le champ. */
+.pn-dest { margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; background: #fff; }
+.pn-dest p { margin: 0 0 8px; font-size: 15px; } .pn-dest .pn-dest-pays { margin: 10px 0 2px; font-size: 14px; color: var(--gris); }
+.pn-dest label { display: block; margin-top: 10px; font-size: 13.5px; color: var(--gris); } .pn-dest label[hidden] { display: none; }
+.pn-dest input, .pn-dest select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 16px; color: var(--encre); background: #fff; border: 1px solid #d9cfbd; border-radius: 9px; }
+.pn-dest input:focus, .pn-dest select:focus { outline: 2px solid var(--violet); outline-offset: 0; } .pn-dest .manque { border-color: #b3261e; background: #fdf3f2; }
+.pn-deux { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
 
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }

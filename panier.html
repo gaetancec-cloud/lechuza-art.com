@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panier · Lechuza</title>
-<link rel="stylesheet" href="style.css?v=af8f2c94">
+<link rel="stylesheet" href="style.css?v=e0635a74">
 <link rel="icon" href="img/colombe.svg">
 <meta name="description" content="Peintures, dessins et sculptures de Geneviève Herrgott, qui signe « Lechuza ». Pièces uniques, atelier à Vence.">
 <script src="rotation.js" defer></script>
@@ -57,7 +57,17 @@
         <div class="pn-total"><dt>Total</dt><dd id="pn-total"></dd></div>
       </dl>
       <p id="pn-conseil" class="pn-conseil" hidden></p>
-      <label class="pn-cadeau"><input type="checkbox" id="pn-cadeau"> C'est un cadeau : le colis ne contient aucun prix, et vous indiquez l'adresse de la personne au paiement.</label>
+      <label class="pn-cadeau"><input type="checkbox" id="pn-cadeau"> C'est pour offrir : le colis part au nom et à l'adresse de la personne.</label>
+      <div id="pn-dest" class="pn-dest" hidden>
+        <p><strong>Qui reçoit le cadeau ?</strong></p>
+        <label>Nom de la personne<input data-d="nom" maxlength="50" autocomplete="off"></label>
+        <label>Son adresse<input data-d="l1" maxlength="35" autocomplete="off"></label>
+        <label>Complément (facultatif)<input data-d="l2" maxlength="35" autocomplete="off"></label>
+        <div class="pn-deux"><label>Code postal<input data-d="cp" maxlength="15" autocomplete="off"></label><label>Ville<input data-d="ville" maxlength="30" autocomplete="off"></label></div>
+        <label id="pn-etat" hidden>État ou province<select data-d="etat"></select></label>
+        <p class="pn-dest-pays"></p>
+        <label>Son téléphone, pour le livreur (facultatif)<input data-d="tel" type="tel" maxlength="20" autocomplete="off"></label>
+      </div>
       <button type="button" id="pn-payer" class="pn-payer">Payer en toute sécurité</button>
       <p id="pn-bloque" class="pn-bloque" hidden>Un article n'est pas livré dans ce pays : retirez-le ou changez de pays.</p>
       <p id="pn-message" class="pn-message" hidden></p>
