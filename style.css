@@ -537,6 +537,26 @@ select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6p
   .entete .bouton-boutique { padding: 5px 7px; font-size: 11.5px; }
 }
 
+/* LANGUES (22/12/2026) — « quand je clique sur EN ça transforme la page en français », sur son iPhone : « Boutique » et
+   « Shop » n'ont pas la même largeur, donc FR venait se placer sous le doigt, à la place de EN. Les langues ne bougent
+   plus d'une page à l'autre ; sur téléphone elles ont leur bande, en toutes lettres, trois zones égales. */
+.langues .long { display: none; }
+.entete .bouton-boutique { min-width: 5.6em; box-sizing: content-box; text-align: center; }
+@media (max-width: 560px) {
+  .entete { flex-wrap: wrap; row-gap: 10px; padding-top: 0; }
+  .entete .marque { margin-right: auto; }
+  .entete .langues { order: -1; flex: 0 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-bottom: 1px solid #e2d9c9; }
+  .entete .langues a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0; font-size: 14.5px; border-radius: 0; touch-action: manipulation; }
+  .entete .langues a.actif { background: none; color: var(--violet); font-weight: 500; box-shadow: inset 0 -2px 0 var(--violet); }
+  .langues .court { display: none; }
+  .langues .long { display: inline; }
+}
+/* le bandeau tient sur UNE ligne dans les trois langues : sur deux lignes il décalait les langues sous le doigt */
+@media (max-width: 560px) {
+  .bandeau { font-size: min(13px, 3.1vw); letter-spacing: .02em; padding: 7px 4px; line-height: 21px; }
+  .bandeau span:first-child { white-space: nowrap; margin: 0; }
+}
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }
