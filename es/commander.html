@@ -5,7 +5,7 @@
 <script>if (/^(fr|en|es)/i.test(navigator.language || '')) { document.documentElement.setAttribute('translate', 'no'); document.head.insertAdjacentHTML('beforeend', '<meta name="google" content="notranslate">'); }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imprimir una obra · Lechuza</title>
-<link rel="stylesheet" href="../style.css?v=48668ab4">
+<link rel="stylesheet" href="../style.css?v=d03092fd">
 <link rel="icon" href="../img/colombe.svg">
 <meta name="description" content="Pinturas, dibujos y esculturas de Geneviève Herrgott, que firma «Lechuza». Piezas únicas, taller en Vence.">
 <script src="../rotation.js" defer></script>
@@ -49,6 +49,16 @@
       <p id="cmd-tech"></p>
       <h3>Es</h3>
       <div id="cmd-pour"></div>
+      <div id="cmd-mot-bloc" class="pn-dest pn-mot-bloc" hidden>
+        <div class="pn-mot-deux"><img src="../img/carte-mot.jpg" alt="La tarjeta: un ramo de Lechuza y su mensaje debajo" width="254" height="356" loading="lazy">
+          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="cmd-mot-oui"><span><span>Opcional: añadir una tarjeta con un mensaje</span> <strong id="cmd-mot-tarif"></strong></span></label></div>
+        <div id="cmd-mot-saisie" hidden>
+          <p class="pn-mot-aide">Impreso en una tarjeta de 13 × 18 cm con un ramo de Lechuza. Llega con el póster (a veces en un segundo envío, según el país).</p>
+          <label>Su mensaje<textarea id="cmd-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
+          <p class="pn-mot-reste"><span id="cmd-mot-compte">0</span> / 250</p>
+        </div>
+      </div>
+      <p id="cmd-mot-non" class="pn-mot-non" hidden>La tarjeta con un mensaje está disponible con los pósters.</p>
       <h3>Soporte</h3>
       <div id="cmd-support"></div>
       <div id="cmd-options"></div>

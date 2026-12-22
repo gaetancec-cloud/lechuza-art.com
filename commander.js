@@ -86,6 +86,21 @@
       return B.prixDe(s) !== null && p.prix[s];
     });
   }
+  // La carte avec un petit mot se propose ici, des « Pour offrir » (22/12/2026) ; le panier la reprend telle quelle.
+  function rendreMot() {
+    var offrir = etat.pour === 'cadeau', prix = null;
+    if (offrir && etat.support === 'poster') prix = C.calculer(B.prix(), B.catalogue(), B.pays(), [{ oid: o.id, art: etat.format || 'poster-' + o.posters[0], coul: '', taille: '', qte: 1 }], {}).motPrix;
+    $('#cmd-mot-bloc').hidden = !offrir || !prix; $('#cmd-mot-non').hidden = !offrir || !!prix;
+    if (prix) $('#cmd-mot-tarif').textContent = '+ ' + B.format(prix);
+    $('#cmd-mot-saisie').hidden = !$('#cmd-mot-oui').checked;
+    $('#cmd-mot-compte').textContent = $('#cmd-mot').value.length;
+  }
+  function brancherMot() {
+    $('#cmd-mot').value = sessionStorage.getItem('lechuza-mot') || '';
+    $('#cmd-mot-oui').checked = sessionStorage.getItem('lechuza-carte') === '1';
+    $('#cmd-mot-oui').onchange = function () { sessionStorage.setItem('lechuza-carte', this.checked ? '1' : ''); rendreMot(); };
+    $('#cmd-mot').addEventListener('input', function () { sessionStorage.setItem('lechuza-mot', this.value); rendreMot(); });
+  }
   function nomSupport(s) { return s === 'poster' ? T('Poster') : C.nom(B.prix(), s, B.langue); }
 
   function rendre() {
@@ -95,6 +110,7 @@
     b.appendChild(bouton(T('Pour moi'), etat.pour === 'moi', function () { etat.pour = 'moi'; rendre(); }));
     b.appendChild(bouton(T('Pour offrir'), etat.pour === 'cadeau', function () { etat.pour = 'cadeau'; rendre(); }));
     $('#cmd-cadeau').hidden = etat.pour !== 'cadeau';
+    rendreMot();
     var s = $('#cmd-support'); s.innerHTML = '';
     dispo.forEach(function (x) { s.appendChild(bouton(nomSupport(x), etat.support === x, function () { etat.support = x; etat.qte = 1; rendre(); })); });
     var op = $('#cmd-options'); op.innerHTML = '';
@@ -199,7 +215,7 @@
       imgC.onload = imgF.onload = imgH.onload = dessiner;
       imgC.src = o.img; if (o.img_fonce) imgF.src = o.img_fonce;
       $('#cmd-ajouter').onclick = ajouter;
-      B.pret(function () { rendre(); document.addEventListener('lechuza-pays', rendre); });
+      B.pret(function () { brancherMot(); rendre(); document.addEventListener('lechuza-pays', rendre); });
       addEventListener('resize', dessiner);
     });
   }

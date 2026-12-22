@@ -28,7 +28,10 @@
   function lireMot() { return $('#pn-cadeau').checked && $('#pn-mot-oui').checked && !$('#pn-mot-bloc').hidden ? $('#pn-mot').value.trim() : ''; }
   function calcul() {
     var o = { offert: offert }, r = C.calculer(B.prix(), B.catalogue(), B.pays(), B.panier(), o);
-    $('#pn-mot-bloc').hidden = r.motPrix === null || r.motPrix === undefined;
+    // 22/12/2026, « il ne me propose jamais la carte » : elle etait sous les cinq cases d'adresse. Elle passe au-dessus,
+    // des que « pour offrir » est coche ; sans poster au panier, on dit pourquoi elle n'y est pas.
+    var offrir = $('#pn-cadeau').checked, sans = r.motPrix === null || r.motPrix === undefined;
+    $('#pn-mot-bloc').hidden = !offrir || sans; $('#pn-mot-non').hidden = !offrir || !sans;
     if (r.motPrix) $('#pn-mot-tarif').textContent = '+ ' + B.format(r.motPrix);
     $('#pn-mot-saisie').hidden = !$('#pn-mot-oui').checked;
     $('#pn-mot-compte').textContent = $('#pn-mot').value.length;

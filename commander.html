@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imprimer une œuvre · Lechuza</title>
-<link rel="stylesheet" href="style.css?v=48668ab4">
+<link rel="stylesheet" href="style.css?v=d03092fd">
 <link rel="icon" href="img/colombe.svg">
 <meta name="description" content="Peintures, dessins et sculptures de Geneviève Herrgott, qui signe « Lechuza ». Pièces uniques, atelier à Vence.">
 <script src="rotation.js" defer></script>
@@ -47,6 +47,16 @@
       <p id="cmd-tech"></p>
       <h3>C'est</h3>
       <div id="cmd-pour"></div>
+      <div id="cmd-mot-bloc" class="pn-dest pn-mot-bloc" hidden>
+        <div class="pn-mot-deux"><img src="img/carte-mot.jpg" alt="La carte : un bouquet de Lechuza, votre mot dessous" width="254" height="356" loading="lazy">
+          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="cmd-mot-oui"><span><span>En option : ajouter une carte avec un petit mot</span> <strong id="cmd-mot-tarif"></strong></span></label></div>
+        <div id="cmd-mot-saisie" hidden>
+          <p class="pn-mot-aide">Imprimé sur une carte 13 × 18 cm, avec un bouquet de Lechuza. Il arrive avec le poster (parfois dans un second envoi, selon le pays).</p>
+          <label>Votre mot<textarea id="cmd-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
+          <p class="pn-mot-reste"><span id="cmd-mot-compte">0</span> / 250</p>
+        </div>
+      </div>
+      <p id="cmd-mot-non" class="pn-mot-non" hidden>La carte avec un petit mot est proposée avec les posters.</p>
       <h3>Support</h3>
       <div id="cmd-support"></div>
       <div id="cmd-options"></div>

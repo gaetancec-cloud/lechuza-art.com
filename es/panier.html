@@ -5,7 +5,7 @@
 <script>if (/^(fr|en|es)/i.test(navigator.language || '')) { document.documentElement.setAttribute('translate', 'no'); document.head.insertAdjacentHTML('beforeend', '<meta name="google" content="notranslate">'); }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cesta · Lechuza</title>
-<link rel="stylesheet" href="../style.css?v=48668ab4">
+<link rel="stylesheet" href="../style.css?v=d03092fd">
 <link rel="icon" href="../img/colombe.svg">
 <meta name="description" content="Pinturas, dibujos y esculturas de Geneviève Herrgott, que firma «Lechuza». Piezas únicas, taller en Vence.">
 <script src="../rotation.js" defer></script>
@@ -62,6 +62,16 @@
       </dl>
       <p id="pn-conseil" class="pn-conseil" hidden></p>
       <label class="pn-cadeau"><input type="checkbox" id="pn-cadeau"> Es para regalar: el paquete va al nombre y a la dirección de la persona.</label>
+      <div id="pn-mot-bloc" class="pn-dest pn-mot-bloc" hidden>
+        <div class="pn-mot-deux"><img src="../img/carte-mot.jpg" alt="La tarjeta: un ramo de Lechuza y su mensaje debajo" width="254" height="356" loading="lazy">
+          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="pn-mot-oui"><span><span>Opcional: añadir una tarjeta con un mensaje</span> <strong id="pn-mot-tarif"></strong></span></label></div>
+        <div id="pn-mot-saisie" hidden>
+          <p class="pn-mot-aide">Impreso en una tarjeta de 13 × 18 cm con un ramo de Lechuza. Llega con el póster (a veces en un segundo envío, según el país).</p>
+          <label>Su mensaje<textarea id="pn-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
+          <p class="pn-mot-reste"><span id="pn-mot-compte">0</span> / 250</p>
+        </div>
+      </div>
+      <p id="pn-mot-non" class="pn-mot-non" hidden>La tarjeta con un mensaje está disponible con los pósters.</p>
       <div id="pn-dest" class="pn-dest" hidden>
         <p><strong>¿Quién recibe el regalo?</strong></p>
         <label>Nombre y apellidos de la persona<input data-d="nom" maxlength="50" autocomplete="off"></label>
@@ -71,15 +81,6 @@
         <label id="pn-etat" hidden>Estado o provincia<select data-d="etat"></select></label>
         <p class="pn-dest-pays"></p>
         <label>Su teléfono, para el repartidor (opcional)<input data-d="tel" type="tel" maxlength="20" autocomplete="off"></label>
-        <div id="pn-mot-bloc" class="pn-mot-bloc" hidden>
-          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="pn-mot-oui"><span><span>Opcional: añadir una tarjeta con un mensaje</span> <strong id="pn-mot-tarif"></strong></span></label>
-          <div id="pn-mot-saisie" hidden>
-          <div class="pn-mot-deux"><img src="../img/carte-mot.jpg" alt="La tarjeta: un ramo de Lechuza y su mensaje debajo" width="254" height="356" loading="lazy">
-          <p>Impreso en una tarjeta de 13 × 18 cm con un ramo de Lechuza. Llega con el póster (a veces en un segundo envío, según el país).</p></div>
-          <label>Su mensaje<textarea id="pn-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
-          <p class="pn-mot-reste"><span id="pn-mot-compte">0</span> / 250</p>
-          </div>
-        </div>
       </div>
       <button type="button" id="pn-payer" class="pn-payer">Pagar de forma segura</button>
       <p id="pn-bloque" class="pn-bloque" hidden>Un artículo no se envía a este país: retírelo o cambie de país.</p>

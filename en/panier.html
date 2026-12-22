@@ -5,7 +5,7 @@
 <script>if (/^(fr|en|es)/i.test(navigator.language || '')) { document.documentElement.setAttribute('translate', 'no'); document.head.insertAdjacentHTML('beforeend', '<meta name="google" content="notranslate">'); }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Basket · Lechuza</title>
-<link rel="stylesheet" href="../style.css?v=48668ab4">
+<link rel="stylesheet" href="../style.css?v=d03092fd">
 <link rel="icon" href="../img/colombe.svg">
 <meta name="description" content="Paintings, drawings and sculptures by Geneviève Herrgott, who signs her work “Lechuza”. One-of-a-kind pieces, studio in Vence.">
 <script src="../rotation.js" defer></script>
@@ -62,6 +62,16 @@
       </dl>
       <p id="pn-conseil" class="pn-conseil" hidden></p>
       <label class="pn-cadeau"><input type="checkbox" id="pn-cadeau"> It's a gift: the parcel goes to the person's own name and address.</label>
+      <div id="pn-mot-bloc" class="pn-dest pn-mot-bloc" hidden>
+        <div class="pn-mot-deux"><img src="../img/carte-mot.jpg" alt="The card: a bouquet by Lechuza, with your note below" width="254" height="356" loading="lazy">
+          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="pn-mot-oui"><span><span>Optional: add a card with a note</span> <strong id="pn-mot-tarif"></strong></span></label></div>
+        <div id="pn-mot-saisie" hidden>
+          <p class="pn-mot-aide">Printed on a 13 × 18 cm card with a bouquet by Lechuza. It comes with the poster (sometimes in a second shipment, depending on the country).</p>
+          <label>Your note<textarea id="pn-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
+          <p class="pn-mot-reste"><span id="pn-mot-compte">0</span> / 250</p>
+        </div>
+      </div>
+      <p id="pn-mot-non" class="pn-mot-non" hidden>The card with a note is available with posters.</p>
       <div id="pn-dest" class="pn-dest" hidden>
         <p><strong>Who receives the gift?</strong></p>
         <label>Recipient's full name<input data-d="nom" maxlength="50" autocomplete="off"></label>
@@ -71,15 +81,6 @@
         <label id="pn-etat" hidden>State or province<select data-d="etat"></select></label>
         <p class="pn-dest-pays"></p>
         <label>Their phone, for the courier (optional)<input data-d="tel" type="tel" maxlength="20" autocomplete="off"></label>
-        <div id="pn-mot-bloc" class="pn-mot-bloc" hidden>
-          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="pn-mot-oui"><span><span>Optional: add a card with a note</span> <strong id="pn-mot-tarif"></strong></span></label>
-          <div id="pn-mot-saisie" hidden>
-          <div class="pn-mot-deux"><img src="../img/carte-mot.jpg" alt="The card: a bouquet by Lechuza, with your note below" width="254" height="356" loading="lazy">
-          <p>Printed on a 13 × 18 cm card with a bouquet by Lechuza. It comes with the poster (sometimes in a second shipment, depending on the country).</p></div>
-          <label>Your note<textarea id="pn-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
-          <p class="pn-mot-reste"><span id="pn-mot-compte">0</span> / 250</p>
-          </div>
-        </div>
       </div>
       <button type="button" id="pn-payer" class="pn-payer">Pay securely</button>
       <p id="pn-bloque" class="pn-bloque" hidden>An item is not delivered to this country: remove it or change country.</p>

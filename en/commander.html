@@ -5,7 +5,7 @@
 <script>if (/^(fr|en|es)/i.test(navigator.language || '')) { document.documentElement.setAttribute('translate', 'no'); document.head.insertAdjacentHTML('beforeend', '<meta name="google" content="notranslate">'); }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Print an artwork · Lechuza</title>
-<link rel="stylesheet" href="../style.css?v=48668ab4">
+<link rel="stylesheet" href="../style.css?v=d03092fd">
 <link rel="icon" href="../img/colombe.svg">
 <meta name="description" content="Paintings, drawings and sculptures by Geneviève Herrgott, who signs her work “Lechuza”. One-of-a-kind pieces, studio in Vence.">
 <script src="../rotation.js" defer></script>
@@ -49,6 +49,16 @@
       <p id="cmd-tech"></p>
       <h3>It's</h3>
       <div id="cmd-pour"></div>
+      <div id="cmd-mot-bloc" class="pn-dest pn-mot-bloc" hidden>
+        <div class="pn-mot-deux"><img src="../img/carte-mot.jpg" alt="The card: a bouquet by Lechuza, with your note below" width="254" height="356" loading="lazy">
+          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="cmd-mot-oui"><span><span>Optional: add a card with a note</span> <strong id="cmd-mot-tarif"></strong></span></label></div>
+        <div id="cmd-mot-saisie" hidden>
+          <p class="pn-mot-aide">Printed on a 13 × 18 cm card with a bouquet by Lechuza. It comes with the poster (sometimes in a second shipment, depending on the country).</p>
+          <label>Your note<textarea id="cmd-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
+          <p class="pn-mot-reste"><span id="cmd-mot-compte">0</span> / 250</p>
+        </div>
+      </div>
+      <p id="cmd-mot-non" class="pn-mot-non" hidden>The card with a note is available with posters.</p>
       <h3>Product</h3>
       <div id="cmd-support"></div>
       <div id="cmd-options"></div>
