@@ -128,6 +128,10 @@
     var s = $('#cmd-support'); s.innerHTML = '';
     dispo.forEach(function (x) { s.appendChild(bouton(nomSupport(x), etat.support === x, function () { etat.support = x; etat.qte = 1; rendre(); })); });
     var op = $('#cmd-options'); op.innerHTML = '';
+    $('#cmd-ajouter').disabled = !dispo.length;
+    if (!dispo.length) {                              // aucun article de cette oeuvre ne part vers ce pays
+      op.appendChild(note(T('Non livré dans ce pays'))); $('#cmd-qte').innerHTML = ''; $('#cmd-prix').textContent = ''; return;
+    }
     if (o.motif && CHAPEAUX.some(function (c) { return dispo.indexOf(c) < 0; }) && !dispo.some(function (c) { return CHAPEAUX.indexOf(c) >= 0; }))
       op.appendChild(note(T('Les casquettes et chapeaux ne sont pas livrés dans ce pays.')));
     if (o.motif && !chapeau()) {                     // logo, esquisse : trois tailles de motif sur le textile
