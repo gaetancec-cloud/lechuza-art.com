@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imprimer une œuvre · Lechuza</title>
-<link rel="stylesheet" href="style.css?v=991aadb0">
+<link rel="stylesheet" href="style.css?v=1e3d759a">
 <link rel="icon" href="img/colombe.svg">
 <meta name="description" content="Peintures, dessins et sculptures de Geneviève Herrgott, qui signe « Lechuza ». Pièces uniques, atelier à Vence.">
 <script src="rotation.538c28ad.js" defer></script>
 <script src="agrandir.9c8b7c19.js" defer></script>
-<script src="calcul-panier.b4ce0680.js" defer></script>
-<script src="boutique.cc595d4f.js" defer></script>
+<script src="calcul-panier.de5e9468.js" defer></script>
+<script src="boutique.321e170d.js" defer></script>
 <link rel="alternate" hreflang="fr" href="https://lechuza-art.com/commander.html">
 <link rel="alternate" hreflang="en" href="https://lechuza-art.com/en/commander.html">
 <link rel="alternate" hreflang="es" href="https://lechuza-art.com/es/commander.html">
@@ -47,6 +47,14 @@
       <p id="cmd-tech"></p>
       <h3>C'est</h3>
       <div id="cmd-pour"></div>
+      <p id="cmd-moi" class="cmd-pour-note">Cet article arrive chez vous.</p>
+      <p id="cmd-cadeau" class="cmd-pour-note" hidden>Cet article part directement chez la personne, à son nom. Vous indiquez son adresse dans le panier.</p>
+      <p class="cmd-pour-note">Vous pouvez mélanger, article par article : des cadeaux pour plusieurs personnes, et quelque chose pour vous. Un seul paiement, un envoi par adresse.</p>
+      <div id="cmd-qui" class="cmd-qui" hidden>
+        <p>Pour qui ?</p>
+        <div id="cmd-personnes"></div>
+        <label>Nom de la personne<input id="cmd-nom" maxlength="50" autocomplete="off"></label>
+      </div>
       <div id="cmd-mot-bloc" class="pn-dest pn-mot-bloc" hidden>
         <div class="pn-mot-deux"><img src="img/carte-mot.jpg" alt="La carte : un bouquet de Lechuza, votre mot dessous" width="254" height="356" loading="lazy">
           <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="cmd-mot-oui"><span><span>En option : ajouter une carte avec un petit mot</span> <strong id="cmd-mot-tarif"></strong></span></label></div>
@@ -66,8 +74,7 @@
       <button type="button" id="cmd-ajouter" class="cmd-ajouter">Ajouter au panier</button>
       <p id="cmd-ajoute" class="cmd-ajoute" hidden><span></span> <a href="panier.html">Voir le panier</a></p>
       <div id="cmd-envies" class="envies" hidden></div>
-      <p class="cmd-livraison">Livraison : <select data-pays aria-label="Pays de livraison"></select><br><span data-port>6,90 €</span>, offerte dès <span data-offert>89 €</span> d'achat · 2 articles −10 %, 3 et plus −15 %</p>
-      <p id="cmd-cadeau" hidden>Pour offrir : dans le panier, indiquez le nom et l'adresse de la personne. Le colis part directement chez elle, à son nom.</p>
+      <p class="cmd-livraison">Livraison : <select data-pays aria-label="Pays de livraison"></select><br><span data-port>6,90 €</span>, offerte dès <span data-offert>89 €</span> d'achat vers une seule adresse · 2 articles −10 %, 3 et plus −15 %</p>
       <div class="cmd-infos">
         <p>Le paiement se fait par carte sur la page sécurisée de Stripe, pour tout le panier.</p>
         <p>Chaque pièce est imprimée pour vous à la commande, dans l'atelier de notre partenaire le plus proche de l'adresse de livraison : comptez <span data-delai>8–18</span> jours ouvrés. Le numéro de suivi vous est envoyé par e-mail.</p>
@@ -76,8 +83,8 @@
     </div>
   </div>
 </div></section>
-<script src="envies.acefbc89.js" defer></script>
-<script src="commander.e66e34e3.js" defer></script>
+<script src="envies.de15166c.js" defer></script>
+<script src="commander.559cfabf.js" defer></script>
 
 <footer class="pied">
   <div class="conteneur">

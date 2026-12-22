@@ -63,12 +63,11 @@
       var plein = mineur(prix, Z.devise, prixListe(prix, l.art, zone, pays));
       // cadre : la remise porte sur le poster, le cadre reste a son prix (sa politique : au moins 5 EUR gardes par piece)
       var unite = /^cadre-/.test(l.art) ? plein - Math.round(mineur(prix, Z.devise, prix.prix[l.art.replace('cadre-', 'poster-')][zone]) * r.remise / 100) : Math.round(plein * (100 - r.remise) / 100);
-      r.lignes.push({ i: i, oid: l.oid, art: l.art, coul: l.coul, taille: l.taille || '', qte: l.qte, plein: plein, unite: unite, total: unite * l.qte });
+      r.lignes.push({ i: i, oid: l.oid, art: l.art, coul: l.coul, taille: l.taille || '', qte: l.qte, pour: l.pour || '', plein: plein, unite: unite, total: unite * l.qte });
       r.sousTotal += unite * l.qte; r.avantRemise += plein * l.qte;
     });
     r.remiseHorsCadre = r.remise > 0 && r.lignes.some(function (l) { return /^cadre-/.test(l.art); });
     r.offertDes = mineur(prix, Z.devise, Z.offert);
-    r.port = r.sousTotal >= r.offertDes ? 0 : mineur(prix, Z.devise, Z.port);
     r.portPlein = mineur(prix, Z.devise, Z.port);
     r.delai = Z.delai;
     // a partir de 10 articles : un poster 50x70 offert, d'une oeuvre qui existe dans ce format
@@ -78,9 +77,22 @@
       if (!choix) r.lignes.some(function (l) { var o = catalogue[l.oid]; if (o.p.indexOf(prix.cadeau.article.slice(7)) >= 0) { choix = l.oid; return true; } return false; });
       r.cadeau = { art: prix.cadeau.article, oid: choix || 'madonne-citrons' };
     }
-    // petit mot du cadeau : carte imprimee, seulement avec un poster (meme imprimeur) ; ni remise, ni seuil de livraison
-    r.motPrix = prix.mot && prix.mot[zone] !== undefined && (r.cadeau || r.lignes.some(function (l) { return /^(poster|cadre)-/.test(l.art); })) ? mineur(prix, Z.devise, prix.mot[zone]) : null;
-    r.mot = opt.mot && r.motPrix !== null ? r.motPrix : 0;
+    // chaque article va a quelqu'un (l.pour : '' = l'acheteur, 'p1', 'p2'... = une personne) : une adresse chacun
+    r.adresses = []; r.lignes.forEach(function (l) { if (r.adresses.indexOf(l.pour) < 0) r.adresses.push(l.pour); });
+    // sa regle (22/12/2026) : la livraison offerte ne vaut que vers UNE adresse ; a plusieurs, chaque adresse paie la sienne.
+    // Les rabais, eux, se comptent toujours sur tout le panier.
+    r.port = r.adresses.length > 1 ? r.portPlein * r.adresses.length : r.sousTotal >= r.offertDes ? 0 : r.portPlein;
+    if (r.cadeau) r.cadeau.pour = r.adresses.indexOf('') >= 0 ? '' : r.adresses[0];
+    // petit mot du cadeau : une carte imprimee par personne, seulement avec un poster pour elle (meme imprimeur) ; ni remise,
+    // ni seuil de livraison. opt.mots = { p1: true, p2: true }
+    r.motPrix = null; r.mot = 0; r.motPour = {}; r.cartes = 0;
+    if (prix.mot && prix.mot[zone] !== undefined) {
+      r.lignes.forEach(function (l) { if (/^(poster|cadre)-/.test(l.art)) r.motPour[l.pour] = true; });
+      if (r.cadeau) r.motPour[r.cadeau.pour] = true;
+      if (Object.keys(r.motPour).length) r.motPrix = mineur(prix, Z.devise, prix.mot[zone]);
+      Object.keys(opt.mots || {}).forEach(function (q) { if (opt.mots[q] && r.motPour[q]) r.cartes++; });
+      r.mot = r.cartes * (r.motPrix || 0);
+    }
     r.total = r.sousTotal + r.port + r.mot;
     return r;
   }

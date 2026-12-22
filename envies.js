@@ -19,7 +19,7 @@
       '<path d="M210 70C235 112 365 112 390 70" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3"/><image href="' + B.base + o.i + '" x="192" y="157" width="216" height="225" preserveAspectRatio="xMidYMin meet"/></svg>';
   }
   B.envies = function (cible, oid) {
-    var cat = B.catalogue(), panier = B.panier(), o = cat[oid], liste = [], offrir = localStorage.getItem('lechuza-cadeau') === 'true';
+    var cat = B.catalogue(), panier = B.panier(), o = cat[oid], liste = [];
     if (!o) { oid = 'madonne-citrons'; o = cat[oid]; }
     var dessin = !/-(moyen|coeur)$/.test(oid) ? oid : o.m, teinte = function (a) { return (COUL[a] || {})[dessin] || (o.f === 'noir' && !PHOTOS[dessin] ? 'noir' : 'blanc'); };
     var meme = o.m ? '' : T('Le même dessin');
@@ -37,7 +37,7 @@
     var r = document.createElement('div'); r.className = 'env-rang'; cible.appendChild(r);
     liste.forEach(function (x) {
       var a = document.createElement('a'); a.className = 'env-carte';
-      a.href = 'commander.html?o=' + x[1] + '&s=' + x[0].split('-').slice(0, /^poster/.test(x[0]) ? 1 : 9).join('-') + (/^poster/.test(x[0]) ? '&f=' + x[0].split('-')[1] : '') + (x[2] ? '&c=' + x[2] : '') + (offrir ? '&pour=cadeau' : '');
+      a.href = 'commander.html?o=' + x[1] + '&s=' + x[0].split('-').slice(0, /^poster/.test(x[0]) ? 1 : 9).join('-') + (/^poster/.test(x[0]) ? '&f=' + x[0].split('-')[1] : '') + (x[2] ? '&c=' + x[2] : '');
       a.innerHTML = '<span class="env-img">' + visuel(x[0], x[1], x[2]) + '</span><em></em><small></small><i></i>';
       a.querySelector('em').textContent = C.nom(B.prix(), x[0], B.langue); a.querySelector('small').textContent = x[3] || cat[x[1]].titre;
       a.querySelector('i').textContent = B.format(B.prixDe(x[0], x[2] || '-')); r.appendChild(a);

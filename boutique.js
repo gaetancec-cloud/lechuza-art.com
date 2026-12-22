@@ -62,10 +62,30 @@
     },
     couleursDe: function (art) { var z = B.zone(); return Object.keys(prix.dispo[art] || {}).filter(function (c) { return prix.dispo[art][c].indexOf(z) >= 0; }); },
     nomPays: function (p) { try { return new Intl.DisplayNames([LANGUE], { type: 'region' }).of(p); } catch (e) { return p; } },
-    panier: function () { var v = lire('lechuza-panier', []); return Array.isArray(v) ? v.filter(function (l) { return l && l.oid && l.art; }) : []; },
+    panier: function () { var v = lire('lechuza-panier', []); v = Array.isArray(v) ? v.filter(function (l) { return l && l.oid && l.art; }) : []; v.forEach(function (l) { l.pour = /^p\d{1,3}$/.test(l.pour) ? l.pour : ''; }); return v; },
+    // Les personnes a qui l'on offre (22/12/2026 : « envoyer un cadeau a plusieurs adresses, plus une partie perso, un seul
+    // paiement ») : { id, nom, l1, l2, cp, ville, etat, tel, mot, carte }. Un article du panier porte l'id (l.pour).
+    PERSONNES: 8,
+    personnes: function () {
+      var v; try { v = JSON.parse(sessionStorage.getItem('lechuza-personnes')); } catch (e) {}
+      v = Array.isArray(v) ? v.filter(function (p) { return p && /^p\d{1,3}$/.test(p.id); }) : [];
+      var servies = {}; B.panier().forEach(function (l) { if (l.pour) servies[l.pour] = 1; });
+      Object.keys(servies).forEach(function (id) { if (!v.some(function (p) { return p.id === id; })) v.push({ id: id }); });
+      v = v.filter(function (p) { return servies[p.id] || p.nom || p.l1; }); // une personne sans nom ni article s'oublie
+      return v.sort(function (a, b) { return a.id.slice(1) - b.id.slice(1); });
+    },
+    garderPersonne: function (p) {
+      var v = B.personnes().filter(function (x) { return x.id !== p.id; }); v.push(p);
+      try { sessionStorage.setItem('lechuza-personnes', JSON.stringify(v)); } catch (e) {}
+    },
+    nouvellePersonne: function () { var n = 0; B.personnes().forEach(function (p) { n = Math.max(n, +p.id.slice(1)); }); return { id: 'p' + (n + 1) }; },
+    nomPersonne: function (id) {
+      var v = B.personnes(), k = v.findIndex(function (p) { return p.id === id; }), nom = k >= 0 && (v[k].nom || '').trim();
+      return nom || T('Personne') + ' ' + ((k < 0 ? v.length : k) + 1);
+    },
     enregistrer: function (lignes) { ecrire('lechuza-panier', lignes); B.compteur(); },
     ajouter: function (l) {
-      var lignes = B.panier(), meme = lignes.filter(function (x) { return x.oid === l.oid && x.art === l.art && x.coul === l.coul && x.taille === l.taille; })[0];
+      var lignes = B.panier(), meme = lignes.filter(function (x) { return x.oid === l.oid && x.art === l.art && x.coul === l.coul && x.taille === l.taille && x.pour === (l.pour || ''); })[0];
       if (meme) meme.qte = Math.min(20, meme.qte + l.qte); else lignes.push(l);
       B.enregistrer(lignes);
     },
@@ -131,8 +151,18 @@
                  fetch(BASE + langueJson + 'oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })]).then(function (d) {
       prix = d[0]; catalogue = {};
       d[1].forEach(function (o) { catalogue[o.id] = { p: o.posters, m: o.motif || '', i: o.img.replace(/^(\.\.\/)+/, ''), titre: o.titre, f: o.fond }; });
+      // avant le 22/12 midi, « pour offrir » valait pour tout le panier ; c'est maintenant dit article par article (l.pour)
+      if (lire('lechuza-cadeau', null) !== null) {
+        if (lire('lechuza-cadeau', null) === true) B.enregistrer(B.panier().map(function (l) { if (!l.pour) l.pour = 'p1'; return l; }));
+        localStorage.removeItem('lechuza-cadeau');
+      }
+      try {
+        var seule = JSON.parse(sessionStorage.getItem('lechuza-destinataire') || 'null'), mot = sessionStorage.getItem('lechuza-mot'), carte = sessionStorage.getItem('lechuza-carte');
+        if (seule || mot || carte) { seule = seule || {}; seule.id = 'p1'; seule.mot = mot || ''; seule.carte = carte === '1'; B.garderPersonne(seule); }
+        ['lechuza-destinataire', 'lechuza-mot', 'lechuza-carte'].forEach(function (k) { sessionStorage.removeItem(k); });
+      } catch (e) {}
       document.querySelectorAll('select[data-pays]').forEach(B.remplirPays);
-      if (document.getElementById('merci')) { B.enregistrer([]); localStorage.removeItem('lechuza-cadeau'); sessionStorage.removeItem('lechuza-destinataire'); sessionStorage.removeItem('lechuza-mot'); sessionStorage.removeItem('lechuza-carte'); }
+      if (document.getElementById('merci')) { B.enregistrer([]); sessionStorage.removeItem('lechuza-personnes'); sessionStorage.removeItem('lechuza-destinataire'); sessionStorage.removeItem('lechuza-mot'); sessionStorage.removeItem('lechuza-carte'); }
       B.rafraichir();
       attente.splice(0).forEach(function (f) { f(); });
     });

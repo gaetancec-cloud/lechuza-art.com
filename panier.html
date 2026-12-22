@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panier · Lechuza</title>
-<link rel="stylesheet" href="style.css?v=991aadb0">
+<link rel="stylesheet" href="style.css?v=1e3d759a">
 <link rel="icon" href="img/colombe.svg">
 <meta name="description" content="Peintures, dessins et sculptures de Geneviève Herrgott, qui signe « Lechuza ». Pièces uniques, atelier à Vence.">
 <script src="rotation.538c28ad.js" defer></script>
 <script src="agrandir.9c8b7c19.js" defer></script>
-<script src="calcul-panier.b4ce0680.js" defer></script>
-<script src="boutique.cc595d4f.js" defer></script>
+<script src="calcul-panier.de5e9468.js" defer></script>
+<script src="boutique.321e170d.js" defer></script>
 <link rel="alternate" hreflang="fr" href="https://lechuza-art.com/panier.html">
 <link rel="alternate" hreflang="en" href="https://lechuza-art.com/en/panier.html">
 <link rel="alternate" hreflang="es" href="https://lechuza-art.com/es/panier.html">
@@ -56,31 +56,38 @@
         <div id="pn-remise-ligne" hidden><dt id="pn-remise-nom"></dt><dd id="pn-remise"></dd></div>
         <div id="pn-hors-cadre" class="pn-hors-cadre" hidden><dt>La remise porte sur le poster, pas sur le cadre.</dt></div>
         <div id="pn-mot-ligne" hidden><dt>Petit mot imprimé</dt><dd id="pn-mot-prix"></dd></div>
-        <div><dt>Livraison</dt><dd id="pn-port"></dd></div>
+        <div><dt><span>Livraison</span><span id="pn-adresses"></span></dt><dd id="pn-port"></dd></div>
         <div class="pn-total"><dt>Total</dt><dd id="pn-total"></dd></div>
       </dl>
       <p id="pn-conseil" class="pn-conseil" hidden></p>
-      <label class="pn-cadeau"><input type="checkbox" id="pn-cadeau"> C'est pour offrir : le colis part au nom et à l'adresse de la personne.</label>
-      <div id="pn-mot-bloc" class="pn-dest pn-mot-bloc" hidden>
-        <div class="pn-mot-deux"><img src="img/carte-mot.jpg" alt="La carte : un bouquet de Lechuza, votre mot dessous" width="254" height="356" loading="lazy">
-          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="pn-mot-oui"><span><span>En option : ajouter une carte avec un petit mot</span> <strong id="pn-mot-tarif"></strong></span></label></div>
-        <div id="pn-mot-saisie" hidden>
-          <p class="pn-mot-aide">Imprimé sur une carte 13 × 18 cm, avec un bouquet de Lechuza. Il arrive avec le poster (parfois dans un second envoi, selon le pays).</p>
-          <label>Votre mot<textarea id="pn-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
-          <p class="pn-mot-reste"><span id="pn-mot-compte">0</span> / 250</p>
+      <div id="pn-personnes"></div>
+      <template id="pn-modele"><div class="pn-dest pn-personne">
+        <p><strong class="pn-titre"></strong></p>
+        <p class="pn-quoi"></p>
+        <div class="pn-mot-bloc" hidden>
+          <div class="pn-mot-deux"><img src="img/carte-mot.jpg" alt="La carte : un bouquet de Lechuza, votre mot dessous" width="254" height="356" loading="lazy">
+            <label class="pn-cadeau pn-mot-case"><input type="checkbox" class="pn-mot-oui"><span><span>En option : ajouter une carte avec un petit mot</span> <strong class="pn-mot-tarif"></strong></span></label></div>
+          <div class="pn-mot-saisie" hidden>
+            <p class="pn-mot-aide">Imprimé sur une carte 13 × 18 cm, avec un bouquet de Lechuza. Il arrive avec le poster (parfois dans un second envoi, selon le pays).</p>
+            <label>Votre mot<textarea class="pn-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
+            <p class="pn-mot-reste"><span class="pn-mot-compte">0</span> / 250</p>
+          </div>
         </div>
-      </div>
-      <p id="pn-mot-non" class="pn-mot-non" hidden>La carte avec un petit mot est proposée avec les posters.</p>
-      <div id="pn-dest" class="pn-dest" hidden>
-        <p><strong>Qui reçoit le cadeau ?</strong></p>
+        <p class="pn-mot-non" hidden>La carte avec un petit mot est proposée avec les posters.</p>
         <label>Nom de la personne<input data-d="nom" maxlength="50" autocomplete="off"></label>
         <label>Son adresse<input data-d="l1" maxlength="35" autocomplete="off"></label>
         <label>Complément (facultatif)<input data-d="l2" maxlength="35" autocomplete="off"></label>
         <div class="pn-deux"><label>Code postal<input data-d="cp" maxlength="15" autocomplete="off"></label><label>Ville<input data-d="ville" maxlength="30" autocomplete="off"></label></div>
-        <label id="pn-etat" hidden>État ou province<select data-d="etat"></select></label>
+        <label class="pn-etat" hidden>État ou province<select data-d="etat"></select></label>
         <p class="pn-dest-pays"></p>
         <label>Son téléphone, pour le livreur (facultatif)<input data-d="tel" type="tel" maxlength="20" autocomplete="off"></label>
+      </div></template>
+      <div id="pn-moi" class="pn-dest pn-moi" hidden>
+        <p><strong>Et pour vous</strong></p>
+        <p id="pn-moi-quoi" class="pn-quoi"></p>
+        <p>Votre adresse à vous est demandée juste après, sur la page de paiement.</p>
       </div>
+      <p id="pn-meme-pays" class="pn-conseil" hidden>Un seul paiement, un envoi et une livraison par adresse. Les remises comptent sur tout le panier. Toutes les adresses doivent être dans le même pays : pour un autre pays, faites une autre commande.</p>
       <button type="button" id="pn-payer" class="pn-payer">Payer en toute sécurité</button>
       <p id="pn-bloque" class="pn-bloque" hidden>Un article n'est pas livré dans ce pays : retirez-le ou changez de pays.</p>
       <p id="pn-message" class="pn-message" hidden></p>
@@ -88,8 +95,8 @@
     </aside>
   </div>
 </div></section>
-<script src="envies.acefbc89.js" defer></script>
-<script src="panier.6d0acb5d.js" defer></script>
+<script src="envies.de15166c.js" defer></script>
+<script src="panier.83bd20df.js" defer></script>
 
 <footer class="pied">
   <div class="conteneur">

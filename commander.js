@@ -4,6 +4,8 @@
 // pas, on elargit le fond, noir ou blanc ». Depuis le panier (21/12 au soir) : on choisit, on ajoute au panier, on paie
 // tout ensemble ; prix et disponibilite selon le pays de livraison (boutique.js, prix.json).
 (function () {
+  // page gardee en memoire par le telephone, plus ancienne que ce script : on demande la nouvelle, une fois
+  if (!document.querySelector('#cmd-qui') && !/[?&]n=/.test(location.search)) { location.replace(location.pathname + location.search + (location.search ? '&' : '?') + 'n=' + Date.now()); return; }
   var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
   var B = window.LECHUZA_B, C = window.LechuzaCalcul;
   var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60', chene: '#c9a26b' };
@@ -86,7 +88,20 @@
       return B.prixDe(s) !== null && p.prix[s];
     });
   }
-  // La carte avec un petit mot se propose ici, des « Pour offrir » (22/12/2026) ; le panier la reprend telle quelle.
+  // « Pour offrir » : a qui ? Une personne deja nommee, ou une nouvelle ; chacune a son adresse et son petit mot (22/12/2026).
+  var qui = null;
+  function connue() { return B.personnes().some(function (x) { return x.id === qui.id; }); }
+  function noter() { if (connue()) B.garderPersonne(qui); }
+  function choisirQui(x) { qui = x; $('#cmd-nom').value = qui.nom || ''; $('#cmd-mot').value = qui.mot || ''; $('#cmd-mot-oui').checked = !!qui.carte; }
+  function rendreQui() {
+    var offrir = etat.pour === 'cadeau', b = $('#cmd-personnes'), liste = B.personnes();
+    $('#cmd-qui').hidden = !offrir; if (!offrir) return;
+    if (!qui) choisirQui(liste.length ? liste[liste.length - 1] : B.nouvellePersonne());
+    b.innerHTML = ''; b.hidden = !liste.length;
+    liste.forEach(function (x) { var q = bouton('', x.id === qui.id, function () { choisirQui(x); rendre(); }); q.textContent = B.nomPersonne(x.id); b.appendChild(q); });
+    if (liste.length < B.PERSONNES) b.appendChild(bouton(T('+ Une autre personne'), !connue(), function () { if (connue()) choisirQui(B.nouvellePersonne()); rendre(); $('#cmd-nom').focus(); }));
+  }
+  // La carte avec un petit mot se propose ici, des « Pour offrir » ; le panier la reprend telle quelle.
   function rendreMot() {
     var offrir = etat.pour === 'cadeau', prix = null;
     if (offrir && etat.support === 'poster') prix = C.calculer(B.prix(), B.catalogue(), B.pays(), [{ oid: o.id, art: etat.format || 'poster-' + o.posters[0], coul: '', taille: '', qte: 1 }], {}).motPrix;
@@ -96,10 +111,9 @@
     $('#cmd-mot-compte').textContent = $('#cmd-mot').value.length;
   }
   function brancherMot() {
-    $('#cmd-mot').value = sessionStorage.getItem('lechuza-mot') || '';
-    $('#cmd-mot-oui').checked = sessionStorage.getItem('lechuza-carte') === '1';
-    $('#cmd-mot-oui').onchange = function () { sessionStorage.setItem('lechuza-carte', this.checked ? '1' : ''); rendreMot(); };
-    $('#cmd-mot').addEventListener('input', function () { sessionStorage.setItem('lechuza-mot', this.value); rendreMot(); });
+    $('#cmd-mot-oui').onchange = function () { qui.carte = this.checked; noter(); rendreMot(); };
+    $('#cmd-mot').addEventListener('input', function () { qui.mot = this.value; noter(); rendreMot(); });
+    $('#cmd-nom').addEventListener('input', function () { qui.nom = this.value; if (connue()) { noter(); rendreQui(); } });
   }
   function nomSupport(s) { return s === 'poster' ? T('Poster') : C.nom(B.prix(), s, B.langue); }
 
@@ -109,7 +123,7 @@
     var b = $('#cmd-pour'); b.innerHTML = '';
     b.appendChild(bouton(T('Pour moi'), etat.pour === 'moi', function () { etat.pour = 'moi'; rendre(); }));
     b.appendChild(bouton(T('Pour offrir'), etat.pour === 'cadeau', function () { etat.pour = 'cadeau'; rendre(); }));
-    $('#cmd-cadeau').hidden = etat.pour !== 'cadeau';
+    $('#cmd-cadeau').hidden = etat.pour !== 'cadeau'; $('#cmd-moi').hidden = etat.pour === 'cadeau'; rendreQui();
     rendreMot();
     var s = $('#cmd-support'); s.innerHTML = '';
     dispo.forEach(function (x) { s.appendChild(bouton(nomSupport(x), etat.support === x, function () { etat.support = x; etat.qte = 1; rendre(); })); });
@@ -190,10 +204,11 @@
   }
   function ajouter() {
     var l = { oid: chapeau() ? o.motif : o.id, art: article(), coul: etat.support === 'poster' ? etat.cadre : etat.couleur[etat.support],
-      taille: (B.prix().tailles[etat.support] && etat.taille[etat.support]) || '', qte: etat.qte, titre: o.titre,
+      taille: (B.prix().tailles[etat.support] && etat.taille[etat.support]) || '', qte: etat.qte, titre: o.titre, pour: etat.pour === 'cadeau' ? qui.id : '',
       img: (etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
+    if (l.pour) B.garderPersonne(qui);
     B.ajouter(l);
-    if (etat.pour === 'cadeau') localStorage.setItem('lechuza-cadeau', 'true');
+    if (l.pour) { B.garderPersonne(qui); rendreQui(); }
     var a = $('#cmd-ajoute'); a.hidden = false;
     a.querySelector('span').textContent = etat.qte + ' × ' + (etat.cadre && etat.support === 'poster' ? T('Poster encadré') : nomSupport(etat.support)) + T(' ajouté au panier.');
     if (B.envies) B.envies($('#cmd-envies'), o.id);
