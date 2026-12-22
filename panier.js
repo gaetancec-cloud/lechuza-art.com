@@ -61,6 +61,7 @@
         (erreurs[i] ? '<em class="pn-pb"></em>' : '') + '</div><div class="pn-qte"><button type="button" aria-label="−">−</button><span></span><button type="button" aria-label="+">+</button></div>' +
         '<div class="pn-prix"></div><button type="button" class="pn-retirer" aria-label="' + T('Retirer') + '">×</button>';
       if (/^(tee|sweat)$/.test(l.art)) d.querySelector('img').style.background = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9' }[l.coul] || '';
+      if (/^cadre-/.test(l.art)) d.querySelector('img').className = 'pn-cadre pn-cadre-' + l.coul;
       d.querySelector('strong').textContent = (cat[l.oid] && cat[l.oid].titre) || l.titre || l.oid;
       d.querySelector('.pn-det').textContent = details(l);
       if (erreurs[i]) d.querySelector('.pn-pb').textContent = RAISONS[erreurs[i]] || erreurs[i];
@@ -89,13 +90,14 @@
         : T('Remise') + ' ' + lot[0] + ' ' + T('articles et plus') + ' −' + r.remise + ' %';
       $('#pn-remise').textContent = '−' + B.format(r.avantRemise - r.sousTotal);
     }
+    $('#pn-hors-cadre').hidden = !r.remiseHorsCadre;
     $('#pn-mot-ligne').hidden = !r.mot; $('#pn-mot-prix').textContent = r.mot ? B.format(r.mot) : '';
     $('#pn-port').textContent = r.port ? B.format(r.port) : T('offerte');
     $('#pn-total').textContent = B.format(r.total);
     var conseils = [];
     if (r.port && r.sousTotal < r.offertDes) conseils.push(T('Livraison offerte dès') + ' ' + B.format(r.offertDes) + ' ' + T("d'articles : ajoutez encore") + ' ' + B.format(r.offertDes - r.sousTotal) + (B.langue === 'en' ? ' more.' : B.langue === 'es' ? ' más.' : '.'));
     var suivant = p.lots.filter(function (l) { return nb < l[0]; })[0];
-    if (suivant) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + (B.langue === 'fr' ? ' : −' : ': −') + suivant[1] + ' % ' + T('sur tout le panier.'));
+    if (suivant) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + (B.langue === 'fr' ? ' : −' : ': −') + suivant[1] + ' % ' + T('sur le panier.'));
     else if (nb < p.cadeau.des) conseils.push(T('Dès') + ' ' + p.cadeau.des + ' ' + T('articles, un poster 50 × 70 cm offert.'));
     $('#pn-conseil').textContent = conseils.join(' '); $('#pn-conseil').hidden = !conseils.length;
     $('#pn-payer').disabled = r.erreurs.length > 0;

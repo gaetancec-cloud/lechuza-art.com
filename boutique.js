@@ -54,11 +54,11 @@
     },
     // prix plein d'un article dans la zone (unites mineures), ou null s'il n'y est pas vendu
     prixDe: function (art, coul) {
-      var z = B.zone(), p = prix.prix[art];
-      if (!p || p[z] === undefined) return null;
+      var z = B.zone(), p = LechuzaCalcul.prixListe(prix, art, z, B.pays());
+      if (p === undefined) return null;
       if (coul !== undefined) { var d = prix.dispo[art][coul || '-']; if (!d || d.indexOf(z) < 0) return null; }
       else if (!Object.keys(prix.dispo[art]).some(function (c) { return prix.dispo[art][c].indexOf(z) >= 0; })) return null;
-      return LechuzaCalcul.mineur(prix, prix.zones[z].devise, p[z]);
+      return LechuzaCalcul.mineur(prix, prix.zones[z].devise, p);
     },
     couleursDe: function (art) { var z = B.zone(); return Object.keys(prix.dispo[art] || {}).filter(function (c) { return prix.dispo[art][c].indexOf(z) >= 0; }); },
     nomPays: function (p) { try { return new Intl.DisplayNames([LANGUE], { type: 'region' }).of(p); } catch (e) { return p; } },

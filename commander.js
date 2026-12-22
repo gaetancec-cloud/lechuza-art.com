@@ -6,16 +6,18 @@
 (function () {
   var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
   var B = window.LECHUZA_B, C = window.LechuzaCalcul;
-  var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60' };
+  var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60', chene: '#c9a26b' };
   var CHAPEAUX = ['casquette-brodee', 'casquette-imprimee', 'bob-brode', 'bob-imprime', 'bonnet-brode'];
   var NOMS_POSTER = { 'poster-30x40': '30 × 40 cm', 'poster-50x70': '50 × 70 cm', 'poster-70x100': '70 × 100 cm' };
   var TEE = new Path2D('M210 70C235 98 365 98 390 70L470 100L562 192L502 252L455 216L455 562L145 562L145 216L98 252L38 192L130 100Z');
   var SWEAT = new Path2D('M210 70C235 98 365 98 390 70L458 94Q522 118 548 222L588 500L522 516L468 262L466 532Q470 552 455 556Q300 570 145 556Q130 552 134 532L132 262L78 516L12 500L52 222Q78 118 142 94Z');
   var o, tous, imgC = new Image(), imgF = new Image(), imgH = new Image();
-  var etat = { pour: 'moi', support: 'poster', format: null, couleur: {}, taille: {}, qte: 1 };
+  var etat = { pour: 'moi', support: 'poster', format: null, cadre: '', couleur: {}, taille: {}, qte: 1 };
   var $ = function (s) { return document.querySelector(s); };
   var chapeau = function () { return CHAPEAUX.indexOf(etat.support) >= 0; };
-  var article = function () { return etat.support === 'poster' ? etat.format : etat.support; };
+  // « Avec cadre » (22/12/2026) : meme tirage, poster deja installe dans un cadre en bois
+  var enCadre = function (f) { return f.replace('poster-', 'cadre-'); };
+  var article = function () { return etat.support === 'poster' ? (etat.cadre ? enCadre(etat.format) : etat.format) : etat.support; };
 
   function bouton(texte, actif, clic, extra, inactif) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'cmd-btn' + (actif ? ' actif' : '');
@@ -43,11 +45,23 @@
       var p = { 'poster-30x40': 0.75, 'poster-50x70': 5 / 7, 'poster-70x100': 0.7 }[etat.format] || 0.75;
       var pr = ratio > 1 ? 1 / p : p, ech = { 'poster-30x40': 0.62, 'poster-50x70': 0.74, 'poster-70x100': 0.86 }[etat.format] || 0.7;
       var ph = Math.min(H * ech, W * ech / pr), pw = ph * pr, x = (W - pw) / 2, y = (H - ph) / 2;
-      g.save(); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
+      if (etat.cadre) {                                   // cadre bois de 12 mm, a l'echelle du format
+        var e = Math.max(5, pw * 12 / ({ 'poster-30x40': 300, 'poster-50x70': 500, 'poster-70x100': 700 }[etat.format] * (ratio > 1 ? 1 / p : 1)));
+        var X = x - e, Y = y - e, LW = pw + 2 * e, LH = ph + 2 * e, tc = { noir: ['#262427', '#0f0e10'], blanc: ['#ffffff', '#e4dfd6'], chene: ['#d6b27c', '#b98f57'] }[etat.cadre];
+        g.save(); g.shadowColor = 'rgba(0,0,0,.34)'; g.shadowBlur = 30; g.shadowOffsetY = 14; g.fillStyle = tc[0]; g.fillRect(X, Y, LW, LH); g.restore();
+        [[X, Y, X + LW, Y, X + LW - e, Y + e, X + e, Y + e, 0], [X, Y, X + e, Y + e, X + e, Y + LH - e, X, Y + LH, 0], [X + LW, Y, X + LW, Y + LH, X + LW - e, Y + LH - e, X + LW - e, Y + e, 1], [X, Y + LH, X + e, Y + LH - e, X + LW - e, Y + LH - e, X + LW, Y + LH, 1]].forEach(function (q) {
+          g.fillStyle = tc[q[8]]; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]); g.lineTo(q[4], q[5]); g.lineTo(q[6], q[7]); g.closePath(); g.fill(); });
+      }
+      g.save(); if (!etat.cadre) { g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 24; g.shadowOffsetY = 10; }
       g.fillStyle = o.fond === 'noir' ? '#000' : '#fff'; g.fillRect(x, y, pw, ph); g.restore();
       var m = Math.min(pw, ph) * 0.04, k = Math.min((pw - 2 * m) / img.naturalWidth, (ph - 2 * m) / img.naturalHeight);
       var iw = img.naturalWidth * k, ih = img.naturalHeight * k;
       g.drawImage(img, x + (pw - iw) / 2, y + (ph - ih) / 2, iw, ih);
+      if (etat.cadre) {                                   // ombre du cadre sur le papier, leger reflet de la facade
+        g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x, y, pw, 2); g.fillRect(x, y, 2, ph);
+        var rf = g.createLinearGradient(x, y, x + pw, y + ph); rf.addColorStop(0, 'rgba(255,255,255,.10)'); rf.addColorStop(.42, 'rgba(255,255,255,.02)'); rf.addColorStop(.43, 'rgba(255,255,255,0)');
+        g.fillStyle = rf; g.fillRect(x, y, pw, ph);
+      }
       return;
     }
     var s = Math.min(W, H) / 600; g.save(); g.translate((W - 600 * s) / 2, (H - 600 * s) / 2 + 6 * s); g.scale(s, s);
@@ -104,6 +118,19 @@
       var rg = rang();
       formats.forEach(function (k) { rg.appendChild(bouton(NOMS_POSTER[k], etat.format === k, function () { etat.format = k; rendre(); }, B.format(B.prixDe(k, '-')))); });
       op.appendChild(rg);
+      var couls = ['noir', 'blanc', 'chene'].filter(function (c) { return B.prixDe(enCadre(etat.format), c) !== null; });
+      if (couls.indexOf(etat.cadre) < 0) etat.cadre = '';
+      op.appendChild(titre(T('Cadre')));
+      if (couls.length) {
+        var rk = rang(), nu = B.prixDe(etat.format, '-');
+        rk.appendChild(bouton(T('Sans cadre'), !etat.cadre, function () { etat.cadre = ''; rendre(); }));
+        couls.forEach(function (c) {
+          rk.appendChild(bouton('<i style="background:' + { noir: '#1b1a1c', blanc: '#fff', chene: '#c9a26b' }[c] + '"></i>' + C.couleur(p, c, B.langue).replace(/^./, function (m) { return m.toUpperCase(); }),
+            etat.cadre === c, function () { etat.cadre = c; rendre(); }, '+ ' + B.format(B.prixDe(enCadre(etat.format), c) - nu)));
+        });
+        op.appendChild(rk);
+        op.appendChild(note(T('Cadre en bois, façade transparente en plexiglas. Le poster arrive déjà installé dans son cadre : rien à monter.')));
+      } else op.appendChild(note(T("Le cadre n'est pas livré dans ce pays pour ce format.")));
       op.appendChild(note((o.fond === 'noir' ? T('Papier mat 200 g. L\'œuvre est imprimée entière : quand ses proportions diffèrent du format, un fond noir la complète.')
         : T('Papier mat 200 g. L\'œuvre est imprimée entière : quand ses proportions diffèrent du format, un fond blanc la complète.')) + (o.posters.length < 3 ? T(' Les plus grands formats ne sont proposés que si l\'image de l\'œuvre est assez fine pour eux.') : '')));
     } else {
@@ -134,7 +161,7 @@
     q.appendChild(bouton('−', false, function () { etat.qte = Math.max(1, etat.qte - 1); rendre(); }));
     var n = document.createElement('span'); n.textContent = etat.qte; q.appendChild(n);
     q.appendChild(bouton('+', false, function () { etat.qte = Math.min(20, etat.qte + 1); rendre(); }));
-    var unit = etat.support === 'poster' ? B.prixDe(etat.format, '-') : B.prixDe(etat.support, etat.couleur[etat.support]);
+    var unit = etat.support === 'poster' ? B.prixDe(article(), etat.cadre || '-') : B.prixDe(etat.support, etat.couleur[etat.support]);
     $('#cmd-prix').textContent = unit === null ? '' : B.format(unit * etat.qte);
     $('#cmd-ajouter').textContent = etat.pour === 'cadeau' ? T('Ajouter au panier, pour offrir') : T('Ajouter au panier');
     $('#cmd-apercu-note').textContent = chapeau() ? T('Photo d\'exemple du fabricant : la couleur et le motif suivent votre choix.') : T('Aperçu indicatif : les proportions et le fond sont ceux du tirage.');
@@ -146,13 +173,13 @@
     if (imgH.getAttribute('src') !== src) imgH.src = src;
   }
   function ajouter() {
-    var l = { oid: chapeau() ? o.motif : o.id, art: article(), coul: etat.support === 'poster' ? '' : etat.couleur[etat.support],
+    var l = { oid: chapeau() ? o.motif : o.id, art: article(), coul: etat.support === 'poster' ? etat.cadre : etat.couleur[etat.support],
       taille: (B.prix().tailles[etat.support] && etat.taille[etat.support]) || '', qte: etat.qte, titre: o.titre,
       img: (etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
     B.ajouter(l);
     if (etat.pour === 'cadeau') localStorage.setItem('lechuza-cadeau', 'true');
     var a = $('#cmd-ajoute'); a.hidden = false;
-    a.querySelector('span').textContent = etat.qte + ' × ' + nomSupport(etat.support) + T(' ajouté au panier.');
+    a.querySelector('span').textContent = etat.qte + ' × ' + (etat.cadre && etat.support === 'poster' ? T('Poster encadré') : nomSupport(etat.support)) + T(' ajouté au panier.');
   }
   function demarrer() {
     var id = new URLSearchParams(location.search).get('o');
@@ -166,6 +193,7 @@
       etat.support = o.posters.length ? 'poster' : 'tee';
       if (q.get('s')) etat.support = q.get('s');
       if (q.get('f') && o.posters.indexOf(q.get('f')) >= 0) etat.format = 'poster-' + q.get('f');
+      if (q.get('cadre')) etat.cadre = q.get('cadre');
       if (q.get('c')) etat.couleur[etat.support] = q.get('c');
       if (q.get('pour') === 'cadeau') etat.pour = 'cadeau';
       imgC.onload = imgF.onload = imgH.onload = dessiner;

@@ -561,6 +561,9 @@ select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6p
 .pn-dest p { margin: 0 0 8px; font-size: 15px; } .pn-dest .pn-dest-pays { margin: 10px 0 2px; font-size: 14px; color: var(--gris); }
 .pn-dest label { display: block; margin-top: 10px; font-size: 13.5px; color: var(--gris); } .pn-dest label[hidden] { display: none; }
 .pn-dest input, .pn-dest select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 16px; color: var(--encre); background: #fff; border: 1px solid #d9cfbd; border-radius: 9px; }
+.pn-resume dl [hidden] { display: none; }
+.pn-hors-cadre dt { font-size: .82em; opacity: .75; }
+.pn-ligne img.pn-cadre { box-sizing: border-box; border: 4px solid #1b1a1c; border-radius: 1px; } .pn-ligne img.pn-cadre-blanc { border-color: #fff; box-shadow: 0 0 0 1px #d8d0c2; } .pn-ligne img.pn-cadre-chene { border-color: #c9a26b; }
 .pn-mot-bloc { margin-top: 16px; padding-top: 14px; border-top: 1px solid #ece4d5; } .pn-mot-bloc[hidden] { display: none; }
 .pn-dest .pn-mot-case { display: flex; margin: 0 0 6px; font-size: 14.5px; color: var(--encre); } .pn-dest .pn-mot-case input { display: inline-block; width: auto; min-height: 0; margin: 4px 0 0; }
 #pn-mot-saisie[hidden] { display: none; } .pn-mot-deux { margin-top: 10px; } .pn-mot-deux { display: flex; gap: 14px; align-items: center; } .pn-mot-deux img { width: 84px; height: auto; border: 1px solid #ece4d5; border-radius: 4px; } .pn-mot-deux p { font-size: 14px; color: var(--gris); margin: 0; }
