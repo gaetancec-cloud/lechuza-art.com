@@ -75,6 +75,7 @@
       if (x) d.querySelector('.pn-prix').innerHTML = (x.unite < x.plein ? '<s>' + B.format(x.plein * x.qte) + '</s> ' : '') + B.format(x.total);
       liste.appendChild(d);
     });
+    var env = $('#pn-envies'); if (env && B.envies) B.envies(env, lignes[lignes.length - 1].oid);
     // poster offert
     var bloc = $('#panier-offert');
     bloc.hidden = !r.cadeau;
@@ -100,8 +101,9 @@
     var conseils = [];
     if (r.port && r.sousTotal < r.offertDes) conseils.push(T('Livraison offerte dès') + ' ' + B.format(r.offertDes) + ' ' + T("d'articles : ajoutez encore") + ' ' + B.format(r.offertDes - r.sousTotal) + (B.langue === 'en' ? ' more.' : B.langue === 'es' ? ' más.' : '.'));
     var suivant = p.lots.filter(function (l) { return nb < l[0]; })[0];
-    if (suivant) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + (B.langue === 'fr' ? ' : −' : ': −') + suivant[1] + ' % ' + T('sur le panier.'));
-    else if (nb < p.cadeau.des) conseils.push(T('Dès') + ' ' + p.cadeau.des + ' ' + T('articles, un poster 50 × 70 cm offert.'));
+    var tu = suivant && B.prochainLot && !B.prochainLot(); // l'evenement en cours fait deja mieux que le lot
+    if (suivant && !tu) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + (B.langue === 'fr' ? ' : −' : ': −') + suivant[1] + ' % ' + T('sur le panier.'));
+    else if (!suivant && nb < p.cadeau.des) conseils.push(T('Dès') + ' ' + p.cadeau.des + ' ' + T('articles, un poster 50 × 70 cm offert.'));
     $('#pn-conseil').textContent = conseils.join(' '); $('#pn-conseil').hidden = !conseils.length;
     $('#pn-payer').disabled = r.erreurs.length > 0;
     $('#pn-bloque').hidden = !r.erreurs.length;

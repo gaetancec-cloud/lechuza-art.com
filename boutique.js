@@ -70,6 +70,12 @@
       B.enregistrer(lignes);
     },
     compte: function () { return B.panier().reduce(function (s, l) { return s + l.qte; }, 0); },
+    // la remise du prochain article, dite seulement si elle fait mieux que l'evenement en cours
+    prochainLot: function () {
+      var nb = B.compte(), ev = LechuzaCalcul.evenement(prix, B.zone()), deja = ev ? ev.remise : 0;
+      var s = prix.lots.filter(function (l) { return nb < l[0] && l[1] > deja; })[0]; if (!s) return '';
+      return T('Ajoutez') + ' ' + (s[0] - nb) + ' ' + (s[0] - nb > 1 ? T('articles') : T('article')) + (LANGUE === 'fr' ? ' : −' : ': −') + s[1] + ' % ' + T('sur le panier.');
+    },
     compteur: function () {
       var n = B.compte();
       document.querySelectorAll('.bouton-panier b').forEach(function (b) { b.textContent = n; b.hidden = !n; });
@@ -124,7 +130,7 @@
     Promise.all([fetch(BASE + 'prix.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
                  fetch(BASE + langueJson + 'oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })]).then(function (d) {
       prix = d[0]; catalogue = {};
-      d[1].forEach(function (o) { catalogue[o.id] = { p: o.posters, m: o.motif || '', i: o.img.replace(/^(\.\.\/)+/, ''), titre: o.titre }; });
+      d[1].forEach(function (o) { catalogue[o.id] = { p: o.posters, m: o.motif || '', i: o.img.replace(/^(\.\.\/)+/, ''), titre: o.titre, f: o.fond }; });
       document.querySelectorAll('select[data-pays]').forEach(B.remplirPays);
       if (document.getElementById('merci')) { B.enregistrer([]); localStorage.removeItem('lechuza-cadeau'); sessionStorage.removeItem('lechuza-destinataire'); sessionStorage.removeItem('lechuza-mot'); sessionStorage.removeItem('lechuza-carte'); }
       B.rafraichir();

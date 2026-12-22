@@ -196,6 +196,8 @@
     if (etat.pour === 'cadeau') localStorage.setItem('lechuza-cadeau', 'true');
     var a = $('#cmd-ajoute'); a.hidden = false;
     a.querySelector('span').textContent = etat.qte + ' × ' + (etat.cadre && etat.support === 'poster' ? T('Poster encadré') : nomSupport(etat.support)) + T(' ajouté au panier.');
+    if (B.envies) B.envies($('#cmd-envies'), o.id);
+    a.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function demarrer() {
     var id = new URLSearchParams(location.search).get('o');
