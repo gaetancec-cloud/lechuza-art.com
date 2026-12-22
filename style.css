@@ -442,6 +442,8 @@ html.visionneuse-ouverte { overflow: hidden; }
 .bouton-panier:hover { border-color: var(--violet); }
 .bouton-panier b { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--rouge, #b3261e); color: #fff; font-size: 11.5px; font-weight: 500; line-height: 19px; text-align: center; }
 @media (max-width: 980px) { .bouton-panier { width: 36px; height: 36px; margin-left: 6px; } }
+.note-pays { display: block; margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--gris); }
+.pn-pays + .note-pays { margin: -8px 0 14px; }
 .pays-boutique { margin: 22px 0 0; font-size: 14.5px; color: var(--gris); }
 select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6px 10px; border: 1px solid var(--trait); border-radius: 8px; background: #fff; color: var(--encre); max-width: 100%; }
 .bandeau-evenement { margin: 16px 0 0; padding: 12px 18px; border-radius: 12px; background: var(--violet); color: #fff; font-size: 16px; }

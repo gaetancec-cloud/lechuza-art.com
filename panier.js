@@ -12,6 +12,7 @@
   // l'on veut, le tout en un seul paiement. Ce qui est saisi ici part tel quel chez l'imprimeur et sur l'etiquette ; garde le
   // temps de la visite seulement (B.personnes). L'adresse de l'acheteur, elle, est demandee par Stripe.
   var ETATS = { US: 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY', CA: 'AB BC MB NB NL NS NT NU ON PE QC SK YT', AU: 'ACT NSW NT QLD SA TAS VIC WA' };
+  function paysSeul() { return C.paysDe(B.prix(), B.pays()); }   // « Corse » -> France
   function prenom(id) { return B.nomPersonne(id); }
   function servies() { var l = B.panier(); return B.personnes().filter(function (p) { return l.some(function (x) { return x.pour === p.id; }); }); }
   function lireBloc(b) {
@@ -21,7 +22,8 @@
   }
   function calcul() {
     var mots = {}; servies().forEach(function (p) { mots[p.id] = !!p.carte; });
-    return C.calculer(B.prix(), B.catalogue(), B.pays(), B.panier(), { offert: offert, mots: mots });
+    var lieux = {}; servies().forEach(function (p) { lieux[p.id] = { cp: p.cp, etat: p.etat }; });
+    return C.calculer(B.prix(), B.catalogue(), B.pays(), B.panier(), { offert: offert, mots: mots, lieux: lieux });
   }
   function titres(ls) {
     return ls.map(function (l) { return (l.qte > 1 ? l.qte + ' × ' : '') + (B.prix().prix[l.art] ? C.nom(B.prix(), l.art, B.langue) : l.art) + ' « ' + ((B.catalogue()[l.oid] || {}).titre || l.titre || l.oid) + ' »'; }).join(', ');
@@ -35,8 +37,7 @@
   }
   // un bloc par personne ; un bloc deja la n'est jamais recree, pour ne pas perdre la saisie en cours
   function rendrePersonnes(lignes, r) {
-    var boite = $('#pn-personnes'), gens = servies(), pays = B.pays(), sel = document.querySelector('.pn-pays select');
-    var nomPays = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : pays;
+    var boite = $('#pn-personnes'), gens = servies(), pays = paysSeul(), nomPays = B.nomPays(pays);
     [].slice.call(boite.children).forEach(function (b) { if (!gens.some(function (p) { return p.id === b.getAttribute('data-id'); })) b.remove(); });
     gens.forEach(function (p, k) {
       var b = boite.querySelector('[data-id="' + p.id + '"]') || creerBloc(p), q = function (s) { return b.querySelector(s); };
@@ -120,8 +121,9 @@
     $('#pn-port').textContent = r.port ? B.format(r.port) : T('offerte');
     $('#pn-total').textContent = B.format(r.total);
     var conseils = [];
+    if (r.eloigne) conseils.push(T('Dont supplément pour destination éloignée :') + ' ' + B.format(r.eloigne) + '.');
     if (r.adresses.length > 1) conseils.push(T('Livraison :') + ' ' + B.format(r.portPlein) + ' ' + T('par adresse. Elle est offerte seulement quand tout part à une seule adresse.'));
-    else if (r.port && r.sousTotal < r.offertDes) conseils.push(T('Livraison offerte dès') + ' ' + B.format(r.offertDes) + ' ' + T("d'articles : ajoutez encore") + ' ' + B.format(r.offertDes - r.sousTotal) + (B.langue === 'en' ? ' more.' : B.langue === 'es' ? ' más.' : '.'));
+    else if (r.port > r.eloigne && r.sousTotal < r.offertDes) conseils.push(T('Livraison offerte dès') + ' ' + B.format(r.offertDes) + ' ' + T("d'articles : ajoutez encore") + ' ' + B.format(r.offertDes - r.sousTotal) + (B.langue === 'en' ? ' more.' : B.langue === 'es' ? ' más.' : '.'));
     var suivant = p.lots.filter(function (l) { return nb < l[0]; })[0];
     var tu = suivant && B.prochainLot && !B.prochainLot(); // l'evenement en cours fait deja mieux que le lot
     if (suivant && !tu) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + (B.langue === 'fr' ? ' : −' : ': −') + suivant[1] + ' % ' + T('sur le panier.'));
@@ -176,12 +178,12 @@
     if (lignes.length > LIGNES) { msg.textContent = T('Trop d\'articles différents pour un seul paiement : faites deux commandes.'); msg.hidden = false; return; }
     for (var k = 0; k < gens.length; k++) {
       var p = gens[k];
-      if (manques(p.id, ['nom', 'l1', 'ville'].concat(ETATS[B.pays()] ? ['etat'] : []).filter(function (c) { return !(p[c] || '').trim(); }))) return;
+      if (manques(p.id, ['nom', 'l1', 'ville'].concat(ETATS[paysSeul()] ? ['etat'] : []).filter(function (c) { return !(p[c] || '').trim(); }))) return;
       if (p.carte && r.motPour[p.id] && !(p.mot || '').trim()) { msg.textContent = T('Écrivez votre mot, ou décochez la carte.') + ' (' + prenom(p.id) + ')'; msg.hidden = false; $('#pn-personnes [data-id="' + p.id + '"] .pn-mot').focus(); return; }
     }
     b.disabled = true; b.textContent = T('Ouverture du paiement…');
     var corps = { pays: B.pays(), langue: B.langue, offert: offert,
-      personnes: gens.map(function (p) { return { id: p.id, nom: p.nom, l1: p.l1, l2: p.l2, cp: p.cp, ville: p.ville, etat: ETATS[B.pays()] ? p.etat : '', tel: p.tel, mot: p.carte && r.motPour[p.id] ? p.mot : '' }; }),
+      personnes: gens.map(function (p) { return { id: p.id, nom: p.nom, l1: p.l1, l2: p.l2, cp: p.cp, ville: p.ville, etat: ETATS[paysSeul()] ? p.etat : '', tel: p.tel, mot: p.carte && r.motPour[p.id] ? p.mot : '' }; }),
       lignes: lignes.map(function (l) { return { oid: l.oid, art: l.art, coul: l.coul, taille: l.taille, qte: l.qte, pour: l.pour, titre: (B.catalogue()[l.oid] || {}).titre || l.titre }; }) };
     fetch(B.paiement + '/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
       .then(function (r) { return r.json(); })

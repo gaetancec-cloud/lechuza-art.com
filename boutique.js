@@ -30,7 +30,7 @@
       var m = /-([A-Z]{2})$/i.exec(langs[i]); if (!m) continue;
       var r = m[1].toUpperCase(); if (europe && horsEurope[r]) continue; return r;
     }
-    return LANGUE === 'es' ? 'ES' : LANGUE === 'en' ? (europe ? 'GB' : 'US') : 'FR';
+    return LANGUE === 'es' ? 'ES' : LANGUE === 'en' ? (europe ? 'IE' : 'US') : 'FR';
   }
   function lire(cle, defaut) { try { var v = JSON.parse(localStorage.getItem(cle)); return v === null ? defaut : v; } catch (e) { return defaut; } }
   function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
@@ -60,7 +60,7 @@
       return LechuzaCalcul.mineur(prix, prix.zones[z].devise, p);
     },
     couleursDe: function (art) { var z = B.zone(); return Object.keys(prix.dispo[art] || {}).filter(function (c) { return LechuzaCalcul.couleurLivree(prix, art, c, z, B.pays()); }); },
-    nomPays: function (p) { try { return new Intl.DisplayNames([LANGUE], { type: 'region' }).of(p); } catch (e) { return p; } },
+    nomPays: function (p) { var g = prix.regions && prix.regions[p]; if (g) return g.nom[{ fr: 0, en: 1, es: 2 }[LANGUE] || 0]; try { return new Intl.DisplayNames([LANGUE], { type: 'region' }).of(p); } catch (e) { return p; } },
     panier: function () { var v = lire('lechuza-panier', []); v = Array.isArray(v) ? v.filter(function (l) { return l && l.oid && l.art; }) : []; v.forEach(function (l) { l.pour = /^p\d{1,3}$/.test(l.pour) ? l.pour : ''; }); return v; },
     // Les personnes a qui l'on offre (22/12/2026 : « envoyer un cadeau a plusieurs adresses, plus une partie perso, un seul
     // paiement ») : { id, nom, l1, l2, cp, ville, etat, tel, mot, carte }. Un article du panier porte l'id (l.pour).
@@ -106,8 +106,19 @@
         'bonnet-brode': l.oid === 'logo' ? 'bonnet-logo' : 'bonnet-brode' }[l.art];
       return BASE + (m ? 'img/chapeau-' + m + '.jpg' : l.img);
     },
+    // ce que ce pays a de particulier, dit sous le choix du pays, avant tout achat
+    notePays: function () {
+      var p = B.pays(), s = (prix.supplements || {})[p], t = [], NOMS = { textile: T('t-shirt ou sweat'), chapeau: T('casquette, bob ou bonnet'), poster: T('poster'), cadre: T('poster encadré') };
+      if (lire('lechuza-pays', null) === null) { var d = deviner(); if (!LechuzaCalcul.zoneDe(prix, d)) t.push(T('Nous ne livrons pas encore ce pays :') + ' ' + B.nomPays(d) + '.'); }
+      if (s) t.push(T('Destination éloignée, supplément de livraison par adresse :') + ' ' + Object.keys(NOMS).filter(function (f) { return s[f]; }).map(function (f) { return NOMS[f] + ' ' + B.format(LechuzaCalcul.mineur(prix, B.devise(), s[f])); }).join(', ') + '.');
+      var iles = Object.keys(prix.regions || {}).filter(function (k) { return prix.regions[k].de === p; }).map(B.nomPays);
+      if (iles.length) t.push(iles.join(', ') + ' : ' + T('à choisir à part dans la liste.'));
+      if ((prix.relais || {})[p]) t.push(T('Dans ce pays, les posters sont remis en point relais.'));
+      return t.join(' ');
+    },
     rafraichir: function () {
       if (!prix) return;
+      document.querySelectorAll('.note-pays').forEach(function (el) { el.textContent = B.notePays(); el.hidden = !el.textContent; });
       document.querySelectorAll('[data-prix]').forEach(function (el) {
         var v = B.prixDe(el.getAttribute('data-prix')), carte = el.closest('.oeuvre');
         el.textContent = v === null ? T('Non livré dans ce pays') : B.format(v);
@@ -127,9 +138,10 @@
     remplirPays: function (s) {
       var liste = [];
       Object.keys(prix.zones).forEach(function (z) { prix.zones[z].pays.forEach(function (p) { liste.push([B.nomPays(p), p]); }); });
+      Object.keys(prix.regions || {}).forEach(function (p) { if (LechuzaCalcul.zoneDe(prix, p)) liste.push([B.nomPays(p), p]); });
       liste.sort(function (a, b) { return a[0].localeCompare(b[0], LANGUE); });
       s.innerHTML = liste.map(function (x) { return '<option value="' + x[1] + '">' + x[0] + '</option>'; }).join('');
-      s.value = B.pays(); s.onchange = function () { B.choisirPays(s.value); };
+      s.value = B.pays(); var n = document.createElement('small'); n.className = 'note-pays'; s.parentNode.insertAdjacentElement('afterend', n); s.onchange = function () { B.choisirPays(s.value); };
     },
   };
 
