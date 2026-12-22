@@ -2,7 +2,7 @@
 // prix affiches dans sa monnaie, panier garde dans le navigateur, bouton « Panier » dans l'en-tete.
 (function () {
   var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
-  var BASE = (document.currentScript && document.currentScript.src || '').replace(/boutique\.js(\?.*)?$/, '');
+  var BASE = (document.currentScript && document.currentScript.src || '').replace(/boutique(\.\w+)?\.js(\?.*)?$/, '');
   var LANGUE = (document.documentElement.lang || 'fr').slice(0, 2);
   var LOCALE = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES' }[LANGUE] || 'fr-FR';
   // le service de paiement (Cloudflare Worker) ; en local, celui de « wrangler dev »
@@ -62,7 +62,7 @@
     },
     couleursDe: function (art) { var z = B.zone(); return Object.keys(prix.dispo[art] || {}).filter(function (c) { return prix.dispo[art][c].indexOf(z) >= 0; }); },
     nomPays: function (p) { try { return new Intl.DisplayNames([LANGUE], { type: 'region' }).of(p); } catch (e) { return p; } },
-    panier: function () { return lire('lechuza-panier', []); },
+    panier: function () { var v = lire('lechuza-panier', []); return Array.isArray(v) ? v.filter(function (l) { return l && l.oid && l.art; }) : []; },
     enregistrer: function (lignes) { ecrire('lechuza-panier', lignes); B.compteur(); },
     ajouter: function (l) {
       var lignes = B.panier(), meme = lignes.filter(function (x) { return x.oid === l.oid && x.art === l.art && x.coul === l.coul && x.taille === l.taille; })[0];
@@ -121,8 +121,8 @@
   function demarrer() {
     entete();
     var langueJson = LANGUE === 'fr' ? '' : LANGUE + '/';
-    Promise.all([fetch(BASE + 'prix.json').then(function (r) { return r.json(); }),
-                 fetch(BASE + langueJson + 'oeuvres.json').then(function (r) { return r.json(); })]).then(function (d) {
+    Promise.all([fetch(BASE + 'prix.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+                 fetch(BASE + langueJson + 'oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })]).then(function (d) {
       prix = d[0]; catalogue = {};
       d[1].forEach(function (o) { catalogue[o.id] = { p: o.posters, m: o.motif || '', i: o.img.replace(/^(\.\.\/)+/, ''), titre: o.titre }; });
       document.querySelectorAll('select[data-pays]').forEach(B.remplirPays);

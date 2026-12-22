@@ -199,7 +199,7 @@
   }
   function demarrer() {
     var id = new URLSearchParams(location.search).get('o');
-    fetch('oeuvres.json').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       tous = d; o = d.filter(function (x) { return x.id === id; })[0];
       if (!o) { $('#commande').innerHTML = '<p class="cmd-absente">' + T('Cette œuvre est introuvable.') + ' <a href="index.html#oeuvres">' + T('Revenir aux œuvres') + '</a></p>'; return; }
       document.title = T('Imprimer « ') + o.titre + T(' » · Lechuza');

@@ -31,7 +31,7 @@
     // 22/12/2026, « il ne me propose jamais la carte » : elle etait sous les cinq cases d'adresse. Elle passe au-dessus,
     // des que « pour offrir » est coche ; sans poster au panier, on dit pourquoi elle n'y est pas.
     var offrir = $('#pn-cadeau').checked, sans = r.motPrix === null || r.motPrix === undefined;
-    $('#pn-mot-bloc').hidden = !offrir || sans; $('#pn-mot-non').hidden = !offrir || !sans;
+    $('#pn-mot-bloc').hidden = !offrir || sans; var non = $('#pn-mot-non'); if (non) non.hidden = !offrir || !sans; // absent d'une page gardee en memoire
     if (r.motPrix) $('#pn-mot-tarif').textContent = '+ ' + B.format(r.motPrix);
     $('#pn-mot-saisie').hidden = !$('#pn-mot-oui').checked;
     $('#pn-mot-compte').textContent = $('#pn-mot').value.length;
@@ -47,7 +47,7 @@
   }
 
   function details(l) {
-    var p = B.prix();
+    var p = B.prix(); if (!p.prix[l.art]) return ''; // article qui n'est plus vendu : il doit pouvoir se retirer
     return [C.nom(p, l.art, B.langue), C.couleur(p, l.coul, B.langue), l.taille].filter(Boolean).join(' · ');
   }
   function rendre() {
@@ -60,7 +60,7 @@
     liste.innerHTML = '';
     lignes.forEach(function (l, i) {
       var x = parLigne[i], d = document.createElement('div'); d.className = 'pn-ligne' + (erreurs[i] ? ' pn-erreur' : '');
-      d.innerHTML = '<img alt="" src="' + B.image(l) + '"><div class="pn-texte"><strong></strong><span class="pn-det"></span>' +
+      d.innerHTML = '<img alt="" src="' + (p.prix[l.art] ? B.image(l) : l.img || '') + '"><div class="pn-texte"><strong></strong><span class="pn-det"></span>' +
         (erreurs[i] ? '<em class="pn-pb"></em>' : '') + '</div><div class="pn-qte"><button type="button" aria-label="−">−</button><span></span><button type="button" aria-label="+">+</button></div>' +
         '<div class="pn-prix"></div><button type="button" class="pn-retirer">' + T('Retirer') + '</button>';
       if (/^(tee|sweat)$/.test(l.art)) d.querySelector('img').style.background = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9' }[l.coul] || '';
@@ -108,7 +108,7 @@
   }
   // 22/12/2026, « j'appuie sur retirer, impossible » : l'article partait, mais le panier vide restait dessine.
   function retirer(i) {
-    var ls = B.panier(); ls.splice(i, 1); B.enregistrer(ls);
+    var ls = B.panier(); if (!ls[i]) return rendre(); ls.splice(i, 1); B.enregistrer(ls);
     if (!ls.length) { // panier vide : le prochain achat repart de zero, cadeau compris
       localStorage.removeItem('lechuza-cadeau'); [CLE_DEST, CLE_MOT, CLE_CARTE].forEach(function (k) { sessionStorage.removeItem(k); });
       scrollTo(0, 0);
@@ -116,7 +116,7 @@
     rendre();
   }
   function changer(i, d) {
-    var ls = B.panier(); if (ls[i].qte + d < 1) return retirer(i);
+    var ls = B.panier(); if (!ls[i]) return rendre(); ls[i].qte = Math.floor(+ls[i].qte) || 1; if (ls[i].qte + d < 1) return retirer(i);
     ls[i].qte = Math.max(1, Math.min(20, ls[i].qte + d)); B.enregistrer(ls); rendre();
   }
   function payer() {
@@ -153,5 +153,10 @@
     document.addEventListener('lechuza-pays', function () { rendre(); rendreDest(); });
     rendreDest();
     rendre();
+    // Panier change dans un autre onglet, ou page retrouvee par « retour » : on redessine ce qui est vraiment au panier.
+    var redessiner = function () { B.compteur(); rendre(); };
+    addEventListener('storage', function (e) { if (!e.key || e.key === 'lechuza-panier') redessiner(); });
+    addEventListener('pageshow', function (e) { if (e.persisted) redessiner(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) redessiner(); });
   });
 })();
