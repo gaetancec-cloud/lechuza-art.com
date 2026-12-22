@@ -2,6 +2,7 @@
 // et un bouton « Voir plus » deplie la section (21/12/2026). Avec data-pas, il deplie par paquets.
 // Calcule dans le navigateur d'apres la date : rien a republier chaque semaine.
 (function () {
+  var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };   // traduction (pages en/ et es/)
   var d = new Date();
   var jours = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
   var semaine = Math.floor((jours + 3) / 7); // le 1er janvier 1970 etait un jeudi : la semaine tourne le lundi
@@ -22,7 +23,7 @@
     var ligne = document.createElement('div'); ligne.className = 'ligne-voir-plus';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'voir-plus';
     function libelle() {
-      b.textContent = montres >= n ? 'Voir moins' : 'Voir plus (' + (n - montres) + ')';
+      b.textContent = montres >= n ? T('Voir moins') : T('Voir plus') + ' (' + (n - montres) + ')';
       b.setAttribute('aria-expanded', montres > k ? 'true' : 'false');
     }
     b.addEventListener('click', function () {
