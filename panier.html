@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panier · Lechuza</title>
-<link rel="stylesheet" href="style.css?v=e0635a74">
+<link rel="stylesheet" href="style.css?v=51c0d268">
 <link rel="icon" href="img/colombe.svg">
 <meta name="description" content="Peintures, dessins et sculptures de Geneviève Herrgott, qui signe « Lechuza ». Pièces uniques, atelier à Vence.">
 <script src="rotation.js" defer></script>
@@ -53,6 +53,7 @@
       <dl>
         <div><dt>Articles</dt><dd id="pn-avant"></dd></div>
         <div id="pn-remise-ligne" hidden><dt id="pn-remise-nom"></dt><dd id="pn-remise"></dd></div>
+        <div id="pn-mot-ligne" hidden><dt>Petit mot imprimé</dt><dd id="pn-mot-prix"></dd></div>
         <div><dt>Livraison</dt><dd id="pn-port"></dd></div>
         <div class="pn-total"><dt>Total</dt><dd id="pn-total"></dd></div>
       </dl>
@@ -67,6 +68,15 @@
         <label id="pn-etat" hidden>État ou province<select data-d="etat"></select></label>
         <p class="pn-dest-pays"></p>
         <label>Son téléphone, pour le livreur (facultatif)<input data-d="tel" type="tel" maxlength="20" autocomplete="off"></label>
+        <div id="pn-mot-bloc" class="pn-mot-bloc" hidden>
+          <label class="pn-cadeau pn-mot-case"><input type="checkbox" id="pn-mot-oui"><span><span>En option : ajouter une carte avec un petit mot</span> <strong id="pn-mot-tarif"></strong></span></label>
+          <div id="pn-mot-saisie" hidden>
+          <div class="pn-mot-deux"><img src="img/carte-mot.jpg" alt="La carte : un bouquet de Lechuza, votre mot dessous" width="254" height="356" loading="lazy">
+          <p>Imprimé sur une carte 13 × 18 cm, avec un bouquet de Lechuza. Il arrive avec le poster (parfois dans un second envoi, selon le pays).</p></div>
+          <label>Votre mot<textarea id="pn-mot" rows="4" maxlength="250" autocomplete="off"></textarea></label>
+          <p class="pn-mot-reste"><span id="pn-mot-compte">0</span> / 250</p>
+          </div>
+        </div>
       </div>
       <button type="button" id="pn-payer" class="pn-payer">Payer en toute sécurité</button>
       <p id="pn-bloque" class="pn-bloque" hidden>Un article n'est pas livré dans ce pays : retirez-le ou changez de pays.</p>

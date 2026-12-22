@@ -126,7 +126,7 @@
       prix = d[0]; catalogue = {};
       d[1].forEach(function (o) { catalogue[o.id] = { p: o.posters, m: o.motif || '', i: o.img.replace(/^(\.\.\/)+/, ''), titre: o.titre }; });
       document.querySelectorAll('select[data-pays]').forEach(B.remplirPays);
-      if (document.getElementById('merci')) { B.enregistrer([]); localStorage.removeItem('lechuza-cadeau'); sessionStorage.removeItem('lechuza-destinataire'); }
+      if (document.getElementById('merci')) { B.enregistrer([]); localStorage.removeItem('lechuza-cadeau'); sessionStorage.removeItem('lechuza-destinataire'); sessionStorage.removeItem('lechuza-mot'); sessionStorage.removeItem('lechuza-carte'); }
       B.rafraichir();
       attente.splice(0).forEach(function (f) { f(); });
     });

@@ -23,6 +23,18 @@
     var sel = document.querySelector('.pn-pays select'), nom = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : pays;
     document.querySelector('.pn-dest-pays').textContent = T('Pays de livraison :') + ' ' + nom;
   }
+  // Le petit mot (22/12/2026) : propose seulement si un poster est au panier (la carte part avec lui).
+  var CLE_MOT = 'lechuza-mot', CLE_CARTE = 'lechuza-carte';
+  function lireMot() { return $('#pn-cadeau').checked && $('#pn-mot-oui').checked && !$('#pn-mot-bloc').hidden ? $('#pn-mot').value.trim() : ''; }
+  function calcul() {
+    var o = { offert: offert }, r = C.calculer(B.prix(), B.catalogue(), B.pays(), B.panier(), o);
+    $('#pn-mot-bloc').hidden = r.motPrix === null || r.motPrix === undefined;
+    if (r.motPrix) $('#pn-mot-tarif').textContent = '+ ' + B.format(r.motPrix);
+    $('#pn-mot-saisie').hidden = !$('#pn-mot-oui').checked;
+    $('#pn-mot-compte').textContent = $('#pn-mot').value.length;
+    o.mot = $('#pn-cadeau').checked && $('#pn-mot-oui').checked && !$('#pn-mot-bloc').hidden;
+    return o.mot ? C.calculer(B.prix(), B.catalogue(), B.pays(), B.panier(), o) : r;
+  }
   function manques(noms) {
     champs().forEach(function (c) { c.classList.toggle('manque', noms.indexOf(c.getAttribute('data-d')) >= 0); });
     if (!noms.length) return false;
@@ -39,7 +51,7 @@
     var lignes = B.panier(), p = B.prix(), cat = B.catalogue(), liste = $('#panier-lignes');
     $('#panier-vide').hidden = lignes.length > 0; $('#panier-plein').hidden = !lignes.length;
     if (!lignes.length) return;
-    var r = C.calculer(p, cat, B.pays(), lignes, { offert: offert });
+    var r = calcul();
     var parLigne = {}; r.lignes.forEach(function (x) { parLigne[x.i] = x; });
     var erreurs = {}; r.erreurs.forEach(function (e) { erreurs[e.ligne] = e.raison; });
     liste.innerHTML = '';
@@ -77,12 +89,13 @@
         : T('Remise') + ' ' + lot[0] + ' ' + T('articles et plus') + ' −' + r.remise + ' %';
       $('#pn-remise').textContent = '−' + B.format(r.avantRemise - r.sousTotal);
     }
+    $('#pn-mot-ligne').hidden = !r.mot; $('#pn-mot-prix').textContent = r.mot ? B.format(r.mot) : '';
     $('#pn-port').textContent = r.port ? B.format(r.port) : T('offerte');
     $('#pn-total').textContent = B.format(r.total);
     var conseils = [];
-    if (r.port && r.sousTotal < r.offertDes) conseils.push(T('Plus que') + ' ' + B.format(r.offertDes - r.sousTotal) + ' ' + T('pour la livraison offerte.'));
+    if (r.port && r.sousTotal < r.offertDes) conseils.push(T('Livraison offerte dès') + ' ' + B.format(r.offertDes) + ' ' + T("d'articles : ajoutez encore") + ' ' + B.format(r.offertDes - r.sousTotal) + (B.langue === 'en' ? ' more.' : B.langue === 'es' ? ' más.' : '.'));
     var suivant = p.lots.filter(function (l) { return nb < l[0]; })[0];
-    if (suivant) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + ' : −' + suivant[1] + ' % ' + T('sur tout le panier.'));
+    if (suivant) conseils.push(T('Ajoutez') + ' ' + (suivant[0] - nb) + ' ' + (suivant[0] - nb > 1 ? T('articles') : T('article')) + (B.langue === 'fr' ? ' : −' : ': −') + suivant[1] + ' % ' + T('sur tout le panier.'));
     else if (nb < p.cadeau.des) conseils.push(T('Dès') + ' ' + p.cadeau.des + ' ' + T('articles, un poster 50 × 70 cm offert.'));
     $('#pn-conseil').textContent = conseils.join(' '); $('#pn-conseil').hidden = !conseils.length;
     $('#pn-payer').disabled = r.erreurs.length > 0;
@@ -94,8 +107,9 @@
   function payer() {
     var b = $('#pn-payer'), msg = $('#pn-message'), cadeau = $('#pn-cadeau').checked, dest = cadeau ? lireDest() : undefined;
     if (cadeau && manques(['nom', 'l1', 'ville'].concat(ETATS[B.pays()] ? ['etat'] : []).filter(function (k) { return !dest[k]; }))) return;
+    if (cadeau && $('#pn-mot-oui').checked && !$('#pn-mot-bloc').hidden && !lireMot()) { msg.textContent = T('Écrivez votre mot, ou décochez la carte.'); msg.hidden = false; $('#pn-mot').focus(); return; }
     b.disabled = true; msg.hidden = true; b.textContent = T('Ouverture du paiement…');
-    var corps = { pays: B.pays(), langue: B.langue, cadeau: cadeau, destinataire: dest, offert: offert,
+    var corps = { pays: B.pays(), langue: B.langue, cadeau: cadeau, destinataire: dest, mot: lireMot() || undefined, offert: offert,
       lignes: B.panier().map(function (l) { return { oid: l.oid, art: l.art, coul: l.coul, taille: l.taille, qte: l.qte, titre: (B.catalogue()[l.oid] || {}).titre || l.titre }; }) };
     fetch(B.paiement + '/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
       .then(function (r) { return r.json(); })
@@ -111,7 +125,11 @@
   B.pret(function () {
     $('#pn-payer').onclick = payer;
     $('#pn-cadeau').checked = !!JSON.parse(localStorage.getItem('lechuza-cadeau') || 'false');
-    $('#pn-cadeau').onchange = function () { localStorage.setItem('lechuza-cadeau', JSON.stringify(this.checked)); rendreDest(); };
+    $('#pn-cadeau').onchange = function () { localStorage.setItem('lechuza-cadeau', JSON.stringify(this.checked)); rendreDest(); rendre(); };
+    $('#pn-mot').value = sessionStorage.getItem(CLE_MOT) || '';
+    $('#pn-mot-oui').checked = sessionStorage.getItem(CLE_CARTE) === '1';
+    $('#pn-mot-oui').onchange = function () { sessionStorage.setItem(CLE_CARTE, this.checked ? '1' : ''); rendre(); };
+    $('#pn-mot').addEventListener('input', function () { sessionStorage.setItem(CLE_MOT, this.value); rendre(); });
     var garde = JSON.parse(sessionStorage.getItem(CLE_DEST) || '{}');
     champs().forEach(function (c) {
       if (c.tagName === 'INPUT') c.value = garde[c.getAttribute('data-d')] || '';

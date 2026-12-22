@@ -70,7 +70,10 @@
       if (!choix) r.lignes.some(function (l) { var o = catalogue[l.oid]; if (o.p.indexOf(prix.cadeau.article.slice(7)) >= 0) { choix = l.oid; return true; } return false; });
       r.cadeau = { art: prix.cadeau.article, oid: choix || 'madonne-citrons' };
     }
-    r.total = r.sousTotal + r.port;
+    // petit mot du cadeau : carte imprimee, seulement avec un poster (meme imprimeur) ; ni remise, ni seuil de livraison
+    r.motPrix = prix.mot && prix.mot[zone] !== undefined && (r.cadeau || r.lignes.some(function (l) { return /^poster-/.test(l.art); })) ? mineur(prix, Z.devise, prix.mot[zone]) : null;
+    r.mot = opt.mot && r.motPrix !== null ? r.motPrix : 0;
+    r.total = r.sousTotal + r.port + r.mot;
     return r;
   }
 
