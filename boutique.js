@@ -56,11 +56,10 @@
     prixDe: function (art, coul) {
       var z = B.zone(), p = LechuzaCalcul.prixListe(prix, art, z, B.pays());
       if (p === undefined) return null;
-      if (coul !== undefined) { var d = prix.dispo[art][coul || '-']; if (!d || d.indexOf(z) < 0) return null; }
-      else if (!Object.keys(prix.dispo[art]).some(function (c) { return prix.dispo[art][c].indexOf(z) >= 0; })) return null;
+      if (coul !== undefined ? !LechuzaCalcul.couleurLivree(prix, art, coul || '-', z, B.pays()) : !B.couleursDe(art).length) return null;
       return LechuzaCalcul.mineur(prix, prix.zones[z].devise, p);
     },
-    couleursDe: function (art) { var z = B.zone(); return Object.keys(prix.dispo[art] || {}).filter(function (c) { return prix.dispo[art][c].indexOf(z) >= 0; }); },
+    couleursDe: function (art) { var z = B.zone(); return Object.keys(prix.dispo[art] || {}).filter(function (c) { return LechuzaCalcul.couleurLivree(prix, art, c, z, B.pays()); }); },
     nomPays: function (p) { try { return new Intl.DisplayNames([LANGUE], { type: 'region' }).of(p); } catch (e) { return p; } },
     panier: function () { var v = lire('lechuza-panier', []); v = Array.isArray(v) ? v.filter(function (l) { return l && l.oid && l.art; }) : []; v.forEach(function (l) { l.pour = /^p\d{1,3}$/.test(l.pour) ? l.pour : ''; }); return v; },
     // Les personnes a qui l'on offre (22/12/2026 : « envoyer un cadeau a plusieurs adresses, plus une partie perso, un seul

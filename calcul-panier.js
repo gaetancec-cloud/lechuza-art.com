@@ -20,8 +20,14 @@
     return meilleur;
   }
   // prix de liste d'un article dans un pays : celui du pays s'il en a un (cadres), sinon celui de la zone ; undefined = pas livre
+  // absent : cle « article » ou « article:couleur » -> pays ou l'imprimeur n'a aucune livraison
+  function absent(prix, cle, pays) { return !!(prix.absent && prix.absent[cle] && prix.absent[cle].indexOf(pays) >= 0); }
+  function couleurLivree(prix, art, coul, zone, pays) {
+    var d = (prix.dispo[art] || {})[coul];
+    return !!d && d.indexOf(zone) >= 0 && !absent(prix, art + ':' + coul, pays);
+  }
   function prixListe(prix, art, zone, pays) {
-    if (prix.absent && prix.absent[art] && prix.absent[art].indexOf(pays) >= 0) return undefined;
+    if (absent(prix, art, pays)) return undefined;
     var p = prix.parPays && prix.parPays[art] && prix.parPays[art][pays];
     return p !== undefined && p !== null ? p : (prix.prix[art] || {})[zone];
   }
@@ -38,6 +44,7 @@
     var coul = poster && !cadre ? '-' : l.coul, d = prix.dispo[l.art][coul];
     if (!d) return 'couleur';
     if (d.indexOf(zone) < 0 || prixListe(prix, l.art, zone, pays) === undefined) return 'zone';
+    if (!couleurLivree(prix, l.art, coul, zone, pays)) return 'couleur';
     var t = prix.tailles[l.art];
     if (t ? t.indexOf(l.taille) < 0 : l.taille) return 'taille';
     return null;
@@ -72,7 +79,7 @@
     r.delai = Z.delai;
     // a partir de 10 articles : un poster 50x70 offert, d'une oeuvre qui existe dans ce format
     r.cadeau = null;
-    if (r.nb >= prix.cadeau.des) {
+    if (r.nb >= prix.cadeau.des && prixListe(prix, prix.cadeau.article, zone, pays) !== undefined) {
       var choix = opt.offert && catalogue[opt.offert] && catalogue[opt.offert].p.indexOf(prix.cadeau.article.slice(7)) >= 0 ? opt.offert : null;
       if (!choix) r.lignes.some(function (l) { var o = catalogue[l.oid]; if (o.p.indexOf(prix.cadeau.article.slice(7)) >= 0) { choix = l.oid; return true; } return false; });
       r.cadeau = { art: prix.cadeau.article, oid: choix || 'madonne-citrons' };
@@ -100,5 +107,5 @@
   function nom(prix, art, langue) { return prix.noms[art][LANGUES[langue] || 0]; }
   function couleur(prix, c, langue) { return c && prix.couleurs[c] ? prix.couleurs[c][LANGUES[langue] || 0] : ''; }
 
-  racine.LechuzaCalcul = { calculer: calculer, zoneDe: zoneDe, probleme: probleme, prixListe: prixListe, mineur: mineur, nom: nom, couleur: couleur, evenement: evenement };
+  racine.LechuzaCalcul = { calculer: calculer, zoneDe: zoneDe, probleme: probleme, prixListe: prixListe, couleurLivree: couleurLivree, mineur: mineur, nom: nom, couleur: couleur, evenement: evenement };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
