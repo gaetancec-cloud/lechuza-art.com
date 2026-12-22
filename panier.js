@@ -53,7 +53,7 @@
   function rendre() {
     var lignes = B.panier(), p = B.prix(), cat = B.catalogue(), liste = $('#panier-lignes');
     $('#panier-vide').hidden = lignes.length > 0; $('#panier-plein').hidden = !lignes.length;
-    if (!lignes.length) return;
+    if (!lignes.length) { liste.innerHTML = ''; return; }
     var r = calcul();
     var parLigne = {}; r.lignes.forEach(function (x) { parLigne[x.i] = x; });
     var erreurs = {}; r.erreurs.forEach(function (e) { erreurs[e.ligne] = e.raison; });
@@ -62,7 +62,7 @@
       var x = parLigne[i], d = document.createElement('div'); d.className = 'pn-ligne' + (erreurs[i] ? ' pn-erreur' : '');
       d.innerHTML = '<img alt="" src="' + B.image(l) + '"><div class="pn-texte"><strong></strong><span class="pn-det"></span>' +
         (erreurs[i] ? '<em class="pn-pb"></em>' : '') + '</div><div class="pn-qte"><button type="button" aria-label="−">−</button><span></span><button type="button" aria-label="+">+</button></div>' +
-        '<div class="pn-prix"></div><button type="button" class="pn-retirer" aria-label="' + T('Retirer') + '">×</button>';
+        '<div class="pn-prix"></div><button type="button" class="pn-retirer">' + T('Retirer') + '</button>';
       if (/^(tee|sweat)$/.test(l.art)) d.querySelector('img').style.background = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9' }[l.coul] || '';
       if (/^cadre-/.test(l.art)) d.querySelector('img').className = 'pn-cadre pn-cadre-' + l.coul;
       d.querySelector('strong').textContent = (cat[l.oid] && cat[l.oid].titre) || l.titre || l.oid;
@@ -71,7 +71,7 @@
       d.querySelector('.pn-qte span').textContent = l.qte;
       var bt = d.querySelectorAll('.pn-qte button');
       bt[0].onclick = function () { changer(i, -1); }; bt[1].onclick = function () { changer(i, +1); };
-      d.querySelector('.pn-retirer').onclick = function () { var ls = B.panier(); ls.splice(i, 1); B.enregistrer(ls); rendre(); };
+      d.querySelector('.pn-retirer').onclick = function () { retirer(i); };
       if (x) d.querySelector('.pn-prix').innerHTML = (x.unite < x.plein ? '<s>' + B.format(x.plein * x.qte) + '</s> ' : '') + B.format(x.total);
       liste.appendChild(d);
     });
@@ -106,8 +106,18 @@
     $('#pn-payer').disabled = r.erreurs.length > 0;
     $('#pn-bloque').hidden = !r.erreurs.length;
   }
+  // 22/12/2026, « j'appuie sur retirer, impossible » : l'article partait, mais le panier vide restait dessine.
+  function retirer(i) {
+    var ls = B.panier(); ls.splice(i, 1); B.enregistrer(ls);
+    if (!ls.length) { // panier vide : le prochain achat repart de zero, cadeau compris
+      localStorage.removeItem('lechuza-cadeau'); [CLE_DEST, CLE_MOT, CLE_CARTE].forEach(function (k) { sessionStorage.removeItem(k); });
+      scrollTo(0, 0);
+    }
+    rendre();
+  }
   function changer(i, d) {
-    var ls = B.panier(); ls[i].qte = Math.max(1, Math.min(20, ls[i].qte + d)); B.enregistrer(ls); rendre();
+    var ls = B.panier(); if (ls[i].qte + d < 1) return retirer(i);
+    ls[i].qte = Math.max(1, Math.min(20, ls[i].qte + d)); B.enregistrer(ls); rendre();
   }
   function payer() {
     var b = $('#pn-payer'), msg = $('#pn-message'), cadeau = $('#pn-cadeau').checked, dest = cadeau ? lireDest() : undefined;
