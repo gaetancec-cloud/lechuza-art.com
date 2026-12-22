@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boutique textile · Lechuza</title>
-<link rel="stylesheet" href="style.css?v=ba8b7da6">
+<link rel="stylesheet" href="style.css?v=072933f2">
 <link rel="icon" href="img/colombe.svg">
 <meta name="description" content="Peintures, dessins et sculptures de Geneviève Herrgott, qui signe « Lechuza ». Pièces uniques, atelier à Vence.">
 <script src="rotation.538c28ad.js" defer></script>
@@ -44,6 +44,7 @@
         <span class="surtitre">Boutique</span>
         <h1 style="font-size:clamp(40px,4.6vw,58px);font-style:italic;margin:8px 0 0">Lechuza à porter</h1>
         <p>Le logo Lechuza, La Bédouine, et chaque dessin de Geneviève, sur t-shirt, sweat, casquette ou en poster, pour vous ou pour offrir.</p>
+        <p id="avis-tete" hidden></p>
       </div>
     </div>
     <p class="pays-boutique">Prix et livraison pour : <select data-pays aria-label="Pays de livraison"></select></p>
@@ -111,6 +112,11 @@
       <div class="oeuvre"><div class="cadre"><img src="img/affiche-num-mer-jolie.jpg" alt="Sur la mer jolie, jolie" loading="lazy"></div><h3>Sur la mer jolie, jolie</h3><div class="tech">Poster 50 × 70 cm<br>Aussi en 30 × 40, 50 × 70 et 70 × 100 cm</div><div class="ligne-prix"><span class="prix" data-prix="poster-50x70">45 €</span><a class="lien-cmd" href="commander.html?o=num-mer-jolie&amp;s=poster&amp;f=50x70"><u>Imprimer cette œuvre</u></a></div></div>
       <div class="oeuvre"><div class="cadre"><img src="img/affiche-japonaise.jpg" alt="La Japonaise" loading="lazy"></div><h3>La Japonaise</h3><div class="tech">Poster 30 × 40 cm<br>Aussi en 30 × 40, 50 × 70 et 70 × 100 cm</div><div class="ligne-prix"><span class="prix" data-prix="poster-30x40">39 €</span><a class="lien-cmd" href="commander.html?o=japonaise&amp;s=poster&amp;f=30x40"><u>Imprimer cette œuvre</u></a></div></div>
     </div>
+    <section id="avis-boutique" hidden>
+      <h2 style="margin:70px 0 10px">Ce qu'en disent les acheteurs</h2>
+      <div id="avis-derniers" class="avis-liste"></div>
+      <p><a href="avis.html">Voir tous les avis</a></p>
+    </section>
     <div class="infos">
       <div><strong>Commander</strong>Choisissez le support, la couleur et la taille, ajoutez au panier, puis payez le tout en ligne par carte, en toute sécurité (Stripe). Pour offrir, le colis part directement chez la personne de votre choix.</div>
       <div><strong>Livraison</strong>Chaque pièce est imprimée pour vous à la commande, dans l'atelier de notre partenaire le plus proche de chez vous : comptez <span data-delai>8–18</span> jours ouvrés. Le numéro de suivi vous est envoyé par e-mail.</div>
@@ -119,6 +125,7 @@
     </div>
   </div>
 </section>
+<script src="avis.26e318ac.js" defer></script>
 
 <footer class="pied">
   <div class="conteneur">
