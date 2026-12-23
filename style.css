@@ -166,6 +166,8 @@ section.bloc { padding: 90px 0; position: relative; }
 .oeuvre .ligne-prix { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14.5px; }
 .prix { font-weight: 500; }
 .prix.afixer { color: var(--gris); font-weight: 400; font-style: italic; }
+.prix.vendu { color: var(--violet); }
+.oeuvre[data-vendu] { cursor: default; }
 .unique { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--violet); }
 
 /* Série des portraits de femmes */
@@ -377,6 +379,7 @@ html.visionneuse-ouverte { overflow: hidden; }
 /* Visionneuse : lien vers les tirages de l'oeuvre (21/12/2026) */
 .visionneuse figcaption .v-tirage { display: table; margin: 10px auto 0; padding: 7px 16px; border-radius: 999px; background: #e8d9a8; color: #18161a; font-size: 14px; text-decoration: none; letter-spacing: .02em; }
 .visionneuse figcaption .v-tirage:hover { background: #fff; }
+.visionneuse figcaption .v-vendu { display: table; margin: 10px auto 0; padding: 7px 16px; border: 1px solid #e8d9a8; border-radius: 999px; color: #e8d9a8; font-size: 14px; letter-spacing: .02em; }
 /* Page « Imprimer une oeuvre » (21/12/2026) */
 .commande { padding-top: 40px; }
 .commande .retour { display: inline-block; margin-bottom: 22px; color: var(--gris); text-decoration: none; font-size: 14.5px; }
@@ -406,7 +409,7 @@ html.visionneuse-ouverte { overflow: hidden; }
 .cmd-infos p { margin: 0 0 8px; }
 .cmd-absente { padding: 60px 0; font-size: 18px; }
 @media (max-width: 860px) { .cmd-grille { grid-template-columns: minmax(0, 1fr); gap: 24px; } .cmd-prix { margin-top: 18px; } }
-.visionneuse:has(.v-tirage) figure > img { max-height: calc(100% - 112px); }
+.visionneuse:has(.v-tirage, .v-vendu) figure > img { max-height: calc(100% - 112px); }
 
 /* Fait main, à l'heure de l'IA */
 .fait-main{margin-top:28px;padding:20px 24px;border-left:3px solid var(--violet,#64328a);background:rgba(255,255,255,.55);border-radius:0 12px 12px 0}

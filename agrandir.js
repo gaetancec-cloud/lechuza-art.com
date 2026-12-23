@@ -84,8 +84,12 @@
     legende.innerHTML = '';
     if (t[0]) { var b = document.createElement('b'); b.textContent = t[0]; legende.appendChild(b); }
     if (t[1]) { var s = document.createElement('span'); s.textContent = t[1]; legende.appendChild(s); }
+    // 23/12/2026, sa demande : une oeuvre vendue reste visible, avec la seule mention « Original vendu », jamais imprimable
+    if (img.closest('[data-vendu]')) {
+      var v = document.createElement('span'); v.className = 'v-vendu'; v.textContent = T('Original vendu'); legende.appendChild(v);
+    }
     // chaque oeuvre mene a ses tirages : poster, t-shirt, sweat (sa demande du 21/12/2026)
-    if (!img.closest('.boutique-textile')) {
+    else if (!img.closest('.boutique-textile')) {
       var id = img.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-');
       // 22/12 : une oeuvre retiree de la vente (photo a refaire) n'est pas dans le catalogue : pas de bouton
       var cat = window.LECHUZA_B && window.LECHUZA_B.catalogue && window.LECHUZA_B.catalogue();

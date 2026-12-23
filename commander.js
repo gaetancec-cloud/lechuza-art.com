@@ -9,6 +9,7 @@
   var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
   var B = window.LECHUZA_B, C = window.LechuzaCalcul;
   var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60', chene: '#c9a26b' };
+  var VENDUES = { 'reve-enfant': 1 };   // vendues : plus aucun tirage (ancien lien garde par un visiteur)
   var CHAPEAUX = ['casquette-brodee', 'casquette-imprimee', 'bob-brode', 'bob-imprime', 'bonnet-brode'];
   var NOMS_POSTER = { 'poster-30x40': '30 × 40 cm', 'poster-50x70': '50 × 70 cm', 'poster-70x100': '70 × 100 cm' };
   var TEE = new Path2D('M210 70C235 98 365 98 390 70L470 100L562 192L502 252L455 216L455 562L145 562L145 216L98 252L38 192L130 100Z');
@@ -222,7 +223,7 @@
     var id = new URLSearchParams(location.search).get('o');
     fetch('oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       tous = d; o = d.filter(function (x) { return x.id === id; })[0];
-      if (!o) { $('#commande').innerHTML = '<p class="cmd-absente">' + T('Cette œuvre est introuvable.') + ' <a href="index.html#oeuvres">' + T('Revenir aux œuvres') + '</a></p>'; return; }
+      if (!o) { $('#commande').innerHTML = '<p class="cmd-absente">' + (VENDUES[id] ? T('Original vendu') + '.' : T('Cette œuvre est introuvable.')) + ' <a href="index.html#oeuvres">' + T('Revenir aux œuvres') + '</a></p>'; return; }
       document.title = T('Imprimer « ') + o.titre + T(' » · Lechuza');
       $('#cmd-titre').textContent = o.titre; $('#cmd-tech').textContent = o.tech;
       // lien direct vers un choix : ?o=<oeuvre>&s=tee|sweat|poster|casquette-brodee...&f=50x70&c=noir&pour=cadeau
