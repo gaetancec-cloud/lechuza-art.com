@@ -618,6 +618,22 @@ select[data-pays], #offert-choix { font: inherit; font-size: 14.5px; padding: 6p
 .retractation dl { margin: 12px 0; } .retractation dl div { padding: 8px 0; border-bottom: 1px solid var(--trait); } .retractation dt { font-size: 13.5px; color: var(--gris); } .retractation dd { margin: 0; overflow-wrap: anywhere; }
 .rt-site { position: absolute; left: -9999px; } .rt-modifier { width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; font: inherit; color: var(--violet); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } #rt-suite { margin-top: 18px; }
 
+/* descriptions des articles (outils/fiches.py, 23/12/2026) */
+.desc-art dl { margin: 0; }
+.desc-art dl > div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 9px 0; border-top: 1px solid var(--trait); font-size: 15px; line-height: 1.5; }
+.desc-art dt { color: var(--encre); font-weight: 500; }
+.desc-art dd { margin: 0; color: var(--gris); }
+.tailles { width: 100%; max-width: 420px; border-collapse: collapse; margin: 14px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.tailles th, .tailles td { text-align: left; padding: 7px 10px 7px 0; border-top: 1px solid var(--trait); font-weight: 400; color: var(--gris); }
+.tailles thead th, .tailles tbody th { color: var(--encre); font-weight: 500; }
+.tailles-note { font-size: 14px; color: var(--gris); margin: 10px 0 0; line-height: 1.5; }
+.pouces { display: none; } html[lang="en"] .pouces { display: inline; }
+details.desc-art { border-top: 1px solid var(--trait); }
+.descs-art > details.desc-art:last-child { border-bottom: 1px solid var(--trait); }
+details.desc-art summary { cursor: pointer; padding: 15px 0; font-family: var(--titre); font-style: italic; font-size: 23px; color: var(--encre); }
+details.desc-art > dl, details.desc-art > table, details.desc-art > .tailles-note { max-width: 720px; }
+details.desc-art[open] { padding-bottom: 22px; }
+
 /* version en ligne : pied a trois colonnes */
 .pied .conteneur { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 @media (min-width: 981px) { .artiste .photos .p2 { bottom: -150px; right: -28px; width: 44%; } .artiste .photos { margin-bottom: 120px; } }

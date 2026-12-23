@@ -186,11 +186,10 @@
         tailles.forEach(function (t) { rtl.appendChild(bouton(t, etat.taille[etat.support] === t, function () { etat.taille[etat.support] = t; rendre(); })); });
         op.appendChild(rtl);
       }
-      op.appendChild(note({ tee: T('T-shirt unisexe col rond, coton.'), sweat: T('Sweat unisexe col rond, molleton.'),
-        'casquette-brodee': T('Le motif est brodé, entier, sur le devant.'), 'bob-brode': T('Le motif est brodé, entier, sur le devant.'), 'bonnet-brode': T('Le motif est brodé, entier, sur le devant.'),
-        'casquette-imprimee': T('Le motif est imprimé sur le devant, en longueur : le dessin à gauche, la signature Lechuza à droite.'),
-        'bob-imprime': T('Le motif est imprimé sur le devant, en longueur : le dessin à gauche, la signature Lechuza à droite.') }[etat.support] || ''));
     }
+    // la description de l'article choisi (outils/fiches.py, ecrites dans la page)
+    var fiche = etat.support === 'poster' && etat.cadre ? 'cadre' : etat.support;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fiche]'), function (f) { f.hidden = f.getAttribute('data-fiche') !== fiche; });
     majImageChapeau();
     var q = $('#cmd-qte'); q.innerHTML = '';
     q.appendChild(bouton('−', false, function () { etat.qte = Math.max(1, etat.qte - 1); rendre(); }));
