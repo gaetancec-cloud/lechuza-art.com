@@ -35,8 +35,8 @@
   }
 
   // --- zoom ---
-  // dessin numerique : ses pixels nets quand il est agrandi au-dela de sa taille d'origine (lisse quand il est reduit)
-  function nettete() { image.classList.toggle('pixels', /hd-num-/.test(image.src) && image.getBoundingClientRect().width > image.naturalWidth); }
+  // dessin numerique non lisse (PNG d'origine ; les autres sont lisses depuis le 23/12) : ses pixels nets quand il est agrandi au-dela de sa taille d'origine (lisse quand il est reduit)
+  function nettete() { image.classList.toggle('pixels', /hd-num-.*\.png/.test(image.src) && image.getBoundingClientRect().width > image.naturalWidth); }
   function appliquer() {
     image.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
     nettete();
