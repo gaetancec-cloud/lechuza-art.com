@@ -121,6 +121,7 @@
   function rendre() {
     var p = B.prix(), dispo = supports();
     if (dispo.indexOf(etat.support) < 0) etat.support = dispo[0];
+    if (etat.support) (window.LECHUZA_G = window.LECHUZA_G || []).push(['ouvert', etat.support + '|' + (o.motif || o.id)]);
     var b = $('#cmd-pour'); b.innerHTML = '';
     b.appendChild(bouton(T('Pour moi'), etat.pour === 'moi', function () { etat.pour = 'moi'; rendre(); }));
     b.appendChild(bouton(T('Pour offrir'), etat.pour === 'cadeau', function () { etat.pour = 'cadeau'; rendre(); }));
@@ -212,6 +213,7 @@
       img: (etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
     if (l.pour) B.garderPersonne(qui);
     B.ajouter(l);
+    (window.LECHUZA_G = window.LECHUZA_G || []).push(['panier', etat.support + '|' + (o.motif || o.id)]);
     if (l.pour) { B.garderPersonne(qui); rendreQui(); }
     var a = $('#cmd-ajoute'); a.hidden = false;
     a.querySelector('span').textContent = etat.qte + ' × ' + (etat.cadre && etat.support === 'poster' ? T('Poster encadré') : nomSupport(etat.support)) + T(' ajouté au panier.');

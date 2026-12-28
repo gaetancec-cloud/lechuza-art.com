@@ -63,6 +63,7 @@
 
   function montrer() {
     var img = liste[pos], t = titreDe(img);
+    if (!img.closest('.boutique-textile')) (window.LECHUZA_G = window.LECHUZA_G || []).push(['agrandi', img.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-')]);
     remettre();
     arreterTour();
     vues = img.getAttribute('data-vues') ? img.getAttribute('data-vues').split('|') : null;
@@ -114,6 +115,7 @@
   function fermer() {
     fond.classList.remove('ouverte'); document.documentElement.classList.remove('visionneuse-ouverte');
     arreterTour(); remettre(); image.removeAttribute('src'); if (retour) retour.focus();
+    (window.LECHUZA_G = window.LECHUZA_G || []).push(['agrandi', '']);
   }
 
   function construire() {

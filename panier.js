@@ -188,7 +188,7 @@
     fetch(B.paiement + '/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (j.url) { location.href = j.url; return; }
+        if (j.url) { (window.LECHUZA_G = window.LECHUZA_G || []).push(['payer', 'panier']); location.href = j.url; return; }
         if (j.champs) { manques(j.personne, j.champs); b.disabled = false; b.textContent = T('Payer en toute sécurité'); return; }
         if (j.essai) { msg.textContent = 'Essai : ' + B.format(j.total, j.devise.toUpperCase()) + ' · ' + j.params.length + ' paramètres prêts pour Stripe.'; msg.hidden = false; window.LECHUZA_ESSAI = j; }
         else { msg.textContent = T('Le paiement n\'a pas pu s\'ouvrir. Réessayez, ou écrivez-nous.'); msg.hidden = false; }
