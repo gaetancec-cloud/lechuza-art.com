@@ -14,7 +14,7 @@
   var NOMS_POSTER = { 'poster-30x40': '30 × 40 cm', 'poster-50x70': '50 × 70 cm', 'poster-70x100': '70 × 100 cm' };
   var TEE = new Path2D('M210 70C235 98 365 98 390 70L470 100L562 192L502 252L455 216L455 562L145 562L145 216L98 252L38 192L130 100Z');
   var SWEAT = new Path2D('M210 70C235 98 365 98 390 70L458 94Q522 118 548 222L588 500L522 516L468 262L466 532Q470 552 455 556Q300 570 145 556Q130 552 134 532L132 262L78 516L12 500L52 222Q78 118 142 94Z');
-  var o, tous, imgC = new Image(), imgF = new Image(), imgH = new Image();
+  var o, tous, imgC = new Image(), imgF = new Image(), imgB = new Image(), imgH = new Image();
   var etat = { pour: 'moi', support: 'poster', format: null, cadre: '', couleur: {}, taille: {}, qte: 1 };
   var $ = function (s) { return document.querySelector(s); };
   var chapeau = function () { return CHAPEAUX.indexOf(etat.support) >= 0; };
@@ -41,7 +41,7 @@
       return;
     }
     var coul = etat.couleur[etat.support], fonce = etat.support !== 'poster' && (coul === 'noir' || coul === 'bleunuit');
-    var img = o.img_fonce && fonce ? imgF : imgC;           // le logo : creme sur tissu fonce, violet sur tissu clair
+    var img = o.img_blanc && etat.support === 'tee' && coul === 'noir' ? imgB : o.img_fonce && fonce ? imgF : imgC;           // le logo : creme sur tissu fonce, violet sur tissu clair
     if (!img.complete || !img.naturalWidth) return;
     var ratio = img.naturalWidth / img.naturalHeight;
     if (etat.support === 'poster') {
@@ -76,6 +76,8 @@
     if (etat.support === 'sweat') { g.beginPath(); g.moveTo(140, 530); g.lineTo(460, 530); g.stroke(); }
     var zx = 192, zy = 128, zw = 216, zh = 259, mh = zh * (1 - 700 / 5400), k2 = Math.min(zw / img.naturalWidth, mh / img.naturalHeight);
     var aw = img.naturalWidth * k2, ah = img.naturalHeight * k2;
+    // tissu noir, oeuvre a fond noir : le noir est retire du fichier imprime, c'est le tissu qui le fait (28/12/2026)
+    if (coul === 'noir' && o.fond === 'noir' && !o.garde && !o.zone) g.globalCompositeOperation = 'lighten';
     if (o.zone) g.drawImage(img, zx, zy, zw, zh);               // motif Lechuza : l'image est la zone d'impression entiere
     else g.drawImage(img, zx + (zw - aw) / 2, zy + zh * 600 / 5400, aw, ah);
     g.restore();
@@ -142,7 +144,7 @@
       [['grand', T('Grand')], ['moyen', T('Moyen')], ['coeur', T('Petit, côté cœur')]].forEach(function (x) {
         rt.appendChild(bouton(x[1], o.taille_motif === x[0], function () {
           o = tous.filter(function (y) { return y.motif === o.motif && y.taille_motif === x[0]; })[0];
-          imgC.src = B.base + o.img.replace(/^(\.\.\/)+/, ''); imgF.src = B.base + o.img_fonce.replace(/^(\.\.\/)+/, ''); rendre();
+          imgC.src = B.base + o.img.replace(/^(\.\.\/)+/, ''); imgF.src = B.base + o.img_fonce.replace(/^(\.\.\/)+/, ''); if (o.img_blanc) imgB.src = B.base + o.img_blanc.replace(/^(\.\.\/)+/, ''); rendre();
         }));
       });
       op.appendChild(rt);
@@ -210,7 +212,7 @@
   function ajouter() {
     var l = { oid: chapeau() ? o.motif : o.id, art: article(), coul: etat.support === 'poster' ? etat.cadre : etat.couleur[etat.support],
       taille: (B.prix().tailles[etat.support] && etat.taille[etat.support]) || '', qte: etat.qte, titre: o.titre, pour: etat.pour === 'cadeau' ? qui.id : '',
-      img: (etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
+      img: (o.img_blanc && etat.support === 'tee' && etat.couleur.tee === 'noir' ? o.img_blanc : etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
     if (l.pour) B.garderPersonne(qui);
     B.ajouter(l);
     (window.LECHUZA_G = window.LECHUZA_G || []).push(['panier', etat.support + '|' + (o.motif || o.id)]);
@@ -235,8 +237,8 @@
       if (q.get('cadre')) etat.cadre = q.get('cadre');
       if (q.get('c')) etat.couleur[etat.support] = q.get('c');
       if (q.get('pour') === 'cadeau') etat.pour = 'cadeau';
-      imgC.onload = imgF.onload = imgH.onload = dessiner;
-      imgC.src = o.img; if (o.img_fonce) imgF.src = o.img_fonce;
+      imgC.onload = imgF.onload = imgB.onload = imgH.onload = dessiner;
+      imgC.src = o.img; if (o.img_fonce) imgF.src = o.img_fonce; if (o.img_blanc) imgB.src = o.img_blanc;
       $('#cmd-ajouter').onclick = ajouter;
       B.pret(function () { brancherMot(); rendre(); document.addEventListener('lechuza-pays', rendre); });
       addEventListener('resize', dessiner);
