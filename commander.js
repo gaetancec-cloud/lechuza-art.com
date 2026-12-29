@@ -8,7 +8,7 @@
   if (!document.querySelector('#cmd-qui') && !/[?&]n=/.test(location.search)) { location.replace(location.pathname + location.search + (location.search ? '&' : '?') + 'n=' + Date.now()); return; }
   var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
   var B = window.LECHUZA_B, C = window.LechuzaCalcul;
-  var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60', chene: '#c9a26b' };
+  var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60', chene: '#c9a26b', 'noir-logo': '#1c1c1e', 'noir-bedouine': '#1c1c1e' };
   // le fond de l'apercu : une couleur de ses toiles, qui fait ressortir le vetement choisi (29/12/2026)
   var TOILES = { poster: '#ffcf24', noir: '#ffcf24', blanc: '#20bec4', bleunuit: '#ff96b2', sable: '#20bec4' };
   var VENDUES = { 'reve-enfant': 1 };   // vendues : plus aucun tirage (ancien lien garde par un visiteur)
@@ -93,10 +93,12 @@
   }
 
   function supports() {
-    var p = B.prix(), liste = o.motif ? ['tee', 'sweat'].concat(CHAPEAUX) : ['poster', 'tee', 'sweat'];
+    var p = B.prix(), liste = o.motif ? ['tee', 'sweat', 'zip'].concat(CHAPEAUX) : ['poster', 'tee', 'sweat', 'zip'];
     return liste.filter(function (s) {
       if (s === 'poster') return o.posters.some(function (f) { return B.prixDe('poster-' + f, '-') !== null; });
       if (CHAPEAUX.indexOf(s) >= 0 && o.motif !== 'logo' && o.motif !== 'esquisse-bedouine') return false;
+      var res = (p.reserve || {})[s]; if (s === 'zip' && (!res || res.indexOf(o.motif || o.id) < 0)) return false;   // trois oeuvres seulement
+      if (o.couleurs && s !== 'zip' && !B.couleursDe(s).some(function (c) { return o.couleurs.indexOf(c) >= 0; })) return false;
       return B.prixDe(s) !== null && p.prix[s];
     });
   }
@@ -132,6 +134,7 @@
   function rendre() {
     var p = B.prix(), dispo = supports();
     if (dispo.indexOf(etat.support) < 0) etat.support = dispo[0];
+    if (etat.support === 'zip' && o.motif && o.id !== o.motif) o = tous.filter(function (y) { return y.id === o.motif; })[0];   // au dos, le motif est toujours en grand
     if (etat.support) (window.LECHUZA_G = window.LECHUZA_G || []).push(['ouvert', etat.support + '|' + (o.motif || o.id)]);
     var b = $('#cmd-pour'); b.innerHTML = '';
     b.appendChild(bouton(T('Pour moi'), etat.pour === 'moi', function () { etat.pour = 'moi'; rendre(); }));
@@ -145,9 +148,9 @@
     if (!dispo.length) {                              // aucun article de cette oeuvre ne part vers ce pays
       op.appendChild(note(T('Non livré dans ce pays'))); $('#cmd-qte').innerHTML = ''; $('#cmd-prix').textContent = ''; return;
     }
-    if (o.motif && CHAPEAUX.some(function (c) { return dispo.indexOf(c) < 0; }) && !dispo.some(function (c) { return CHAPEAUX.indexOf(c) >= 0; }))
+    if (/^(logo|esquisse-bedouine)$/.test(o.motif) && CHAPEAUX.some(function (c) { return dispo.indexOf(c) < 0; }) && !dispo.some(function (c) { return CHAPEAUX.indexOf(c) >= 0; }))
       op.appendChild(note(T('Les casquettes et chapeaux ne sont pas livrés dans ce pays.')));
-    if (o.motif && !chapeau()) {                     // logo, esquisse : trois tailles de motif sur le textile
+    if (o.motif && !chapeau() && etat.support !== 'zip' && tous.filter(function (y) { return y.motif === o.motif; }).length > 1) {                     // logo, esquisse : trois tailles de motif sur le textile
       op.appendChild(titre(T('Taille du motif')));
       var rt = rang();
       [['grand', T('Grand')], ['moyen', T('Moyen')], ['coeur', T('Petit, côté cœur')]].forEach(function (x) {
@@ -181,15 +184,16 @@
       op.appendChild(note((o.fond === 'noir' ? T('Papier mat 200 g. L\'œuvre est imprimée entière : quand ses proportions diffèrent du format, un fond noir la complète.')
         : T('Papier mat 200 g. L\'œuvre est imprimée entière : quand ses proportions diffèrent du format, un fond blanc la complète.')) + (o.posters.length < 3 ? T(' Les plus grands formats ne sont proposés que si l\'image de l\'œuvre est assez fine pour eux.') : '')));
     } else {
-      var couls = B.couleursDe(etat.support);
+      var couls = B.couleursDe(etat.support).filter(function (c) { return !o.couleurs || etat.support === 'zip' || o.couleurs.indexOf(c) >= 0; });
       if (couls.indexOf(etat.couleur[etat.support]) < 0) etat.couleur[etat.support] = couls[0];
-      op.appendChild(titre(chapeau() ? T('Couleur') : T('Couleur du vêtement')));
+      op.appendChild(titre(chapeau() ? T('Couleur') : etat.support === 'zip' ? T('Devant, côté cœur') : T('Couleur du vêtement')));
       var rc = rang();
       couls.forEach(function (c) {
-        rc.appendChild(bouton('<i style="background:' + (TEINTES[c] || '#ccc') + '"></i>' + C.couleur(p, c, B.langue).replace(/^./, function (m) { return m.toUpperCase(); }),
+        rc.appendChild(bouton('<i style="background:' + (TEINTES[c] || '#ccc') + '"></i>' + (c === 'noir-logo' ? T('Le logo Lechuza') : c === 'noir-bedouine' ? T('La petite Bédouine') : C.couleur(p, c, B.langue).replace(/^./, function (m) { return m.toUpperCase(); })),
           etat.couleur[etat.support] === c, function () { etat.couleur[etat.support] = c; majImageChapeau(); rendre(); }));
       });
       op.appendChild(rc);
+      if (etat.support === 'zip') op.appendChild(note(T('Sweat noir, avec capuche et fermeture éclair. L\'œuvre est imprimée en grand au dos.')));
       var tailles = p.tailles[etat.support];
       if (tailles) {
         if (tailles.indexOf(etat.taille[etat.support]) < 0) etat.taille[etat.support] = tailles[tailles.length > 2 ? 1 : 1];
@@ -210,7 +214,7 @@
     var unit = etat.support === 'poster' ? B.prixDe(article(), etat.cadre || '-') : B.prixDe(etat.support, etat.couleur[etat.support]);
     $('#cmd-prix').textContent = unit === null ? '' : B.format(unit * etat.qte);
     $('#cmd-ajouter').textContent = etat.pour === 'cadeau' ? T('Ajouter au panier, pour offrir') : T('Ajouter au panier');
-    $('#cmd-apercu-note').textContent = chapeau() ? T('Photo d\'exemple du fabricant : la couleur et le motif suivent votre choix.') : T('Aperçu indicatif : les proportions et le fond sont ceux du tirage.');
+    $('#cmd-apercu-note').textContent = chapeau() ? T('Photo d\'exemple du fabricant : la couleur et le motif suivent votre choix.') : etat.support === 'zip' ? T('Le dos en grand ; le devant dans la pastille.') : T('Aperçu indicatif : les proportions et le fond sont ceux du tirage.');
     dessiner();
   }
   function majImageChapeau() {
@@ -221,7 +225,7 @@
   function ajouter() {
     var l = { oid: chapeau() ? o.motif : o.id, art: article(), coul: etat.support === 'poster' ? etat.cadre : etat.couleur[etat.support],
       taille: (B.prix().tailles[etat.support] && etat.taille[etat.support]) || '', qte: etat.qte, titre: o.titre, pour: etat.pour === 'cadeau' ? qui.id : '',
-      img: (o.img_blanc && etat.support === 'tee' && etat.couleur.tee === 'noir' ? o.img_blanc : etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
+      img: etat.support === 'zip' ? 'img/vif/zip-' + o.id + '-' + etat.couleur.zip.replace('noir-', '') + '.jpg' : (o.img_blanc && etat.support === 'tee' && etat.couleur.tee === 'noir' ? o.img_blanc : etat.support !== 'poster' && o.img_fonce && /^(noir|bleunuit)$/.test(etat.couleur[etat.support]) ? o.img_fonce : o.img).replace(/^(\.\.\/)+/, '') };
     if (l.pour) B.garderPersonne(qui);
     B.ajouter(l);
     (window.LECHUZA_G = window.LECHUZA_G || []).push(['panier', etat.support + '|' + (o.motif || o.id)]);

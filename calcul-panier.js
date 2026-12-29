@@ -10,7 +10,7 @@
     for (var k in prix.regions || {}) { var x = prix.regions[k]; if (x.de === pays && (x.cp ? new RegExp(x.cp).test(String(cp || '').trim()) : x.etat === etat)) return k; }
     return pays;
   }
-  function famille(art) { return /^cadre/.test(art) ? 'cadre' : /^poster/.test(art) ? 'poster' : /^(tee|sweat)$/.test(art) ? 'textile' : 'chapeau'; }
+  function famille(art) { return /^cadre/.test(art) ? 'cadre' : /^poster/.test(art) ? 'poster' : /^(tee|sweat|zip)$/.test(art) ? 'textile' : 'chapeau'; }
   function zoneDe(prix, pays) {
     pays = paysDe(prix, pays);
     for (var z in prix.zones) if (prix.zones[z].pays.indexOf(pays) >= 0) return z;
@@ -50,8 +50,11 @@
     if (poster && o.p.indexOf(l.art.split('-')[1]) < 0) return 'format';
     if (chapeau && ['logo', 'esquisse-bedouine'].indexOf(o.m) < 0) return 'motif';
     if (o.m && poster) return 'format';
+    var res = (prix.reserve || {})[l.art];                  // article propose avec quelques oeuvres seulement (sweat zippe)
+    if (res && res.indexOf(l.oid) < 0) return 'motif';
     var coul = poster && !cadre ? '-' : l.coul, d = prix.dispo[l.art][coul];
     if (!d) return 'couleur';
+    if (o.c && !res && o.c.indexOf(coul) < 0) return 'couleur';      // graphisme fait pour les tissus sombres
     if (d.indexOf(zone) < 0 || prixListe(prix, l.art, zone, pays) === undefined) return 'zone';
     if (!couleurLivree(prix, l.art, coul, zone, pays)) return 'couleur';
     var t = prix.tailles[l.art];

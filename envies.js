@@ -6,13 +6,14 @@
   var B = window.LECHUZA_B, C = window.LechuzaCalcul;
   var TEE = 'M210 70C235 98 365 98 390 70L470 100L562 192L502 252L455 216L455 562L145 562L145 216L98 252L38 192L130 100Z';
   var SWEAT = 'M210 70C235 98 365 98 390 70L458 94Q522 118 548 222L588 500L522 516L468 262L466 532Q470 552 455 556Q300 570 145 556Q130 552 134 532L132 262L78 516L12 500L52 222Q78 118 142 94Z';
-  var PHOTOS = { 'num-mer-jolie': 'mer-jolie', 'num-strange-bird': 'strange-bird', 'num-apparition': 'apparition', anglaise: 'anglaise', bedouine: 'bedouine', africaine: 'africaine', logo: 'logo', 'esquisse-bedouine': 'esquisse-bedouine' };
+  var PHOTOS = { 'num-mer-jolie': 'mer-jolie', 'num-strange-bird': 'strange-bird', 'num-apparition': 'apparition', anglaise: 'anglaise', bedouine: 'bedouine', africaine: 'africaine', logo: 'logo', 'esquisse-bedouine': 'esquisse-bedouine', 'esquisse-artemise': 'esquisse-artemise', 'esquisse-eh-hop': 'esquisse-eh-hop', 'esquisse-impuissance': 'esquisse-impuissance' };
   // couleur du vetement sur ces photos : le lien ouvre le meme
   var COUL = { tee: { 'num-strange-bird': 'noir', 'num-apparition': 'noir', africaine: 'noir', logo: 'noir' }, sweat: { 'num-mer-jolie': 'bleunuit', 'num-apparition': 'bleunuit', africaine: 'noir', logo: 'sable', 'esquisse-bedouine': 'noir' } };
 
   function visuel(art, oid, coul) {
     var o = B.catalogue()[oid];
     if (/^(poster|cadre)-/.test(art)) return '<img src="' + B.base + o.i + '" alt="" loading="lazy" class="env-poster">';
+    if (art === 'zip') return '<img src="' + B.base + 'img/vif/zip-' + oid + '-' + coul.replace('noir-', '') + '.jpg" alt="" loading="lazy">';
     if (!/^(tee|sweat)$/.test(art)) return '<img src="' + B.image({ art: art, oid: oid, coul: coul }) + '" alt="" loading="lazy">';
     if (PHOTOS[oid]) return '<img src="' + B.base + 'img/vif/' + art + '-' + PHOTOS[oid] + '.jpg" alt="" loading="lazy">';
     return '<svg viewBox="0 0 600 610" aria-hidden="true"><path d="' + (art === 'tee' ? TEE : SWEAT) + '" fill="' + (coul === 'noir' ? '#1c1c1e' : '#fbfaf6') + '" stroke="rgba(0,0,0,.16)" stroke-width="3"/>' +
@@ -21,9 +22,10 @@
   B.envies = function (cible, oid) {
     var cat = B.catalogue(), panier = B.panier(), o = cat[oid], liste = [];
     if (!o) { oid = 'madonne-citrons'; o = cat[oid]; }
-    var dessin = !/-(moyen|coeur)$/.test(oid) ? oid : o.m, teinte = function (a) { return (COUL[a] || {})[dessin] || (o.f === 'noir' && !PHOTOS[dessin] ? 'noir' : 'blanc'); };
+    var dessin = !/-(moyen|coeur)$/.test(oid) ? oid : o.m, teinte = function (a) { return o.c ? o.c[0] : (COUL[a] || {})[dessin] || (o.f === 'noir' && !PHOTOS[dessin] ? 'noir' : 'blanc'); };
     var meme = o.m ? '' : T('Le même dessin');
     liste.push(['tee', dessin, teinte('tee'), meme], ['casquette-brodee', 'esquisse-bedouine', 'pierre'], ['sweat', dessin, teinte('sweat'), meme]);
+    if (((B.prix().reserve || {}).zip || []).indexOf(dessin) >= 0) liste.push(['zip', dessin, 'noir-logo', meme]);
     if (o.p.length) liste.push(['poster-' + (o.p.indexOf('50x70') >= 0 ? '50x70' : o.p[0]), oid, '', meme]);
     else liste.push(['poster-50x70', 'madonne-citrons', '']);
     liste.push(['bonnet-brode', 'logo', 'noir'], ['bob-brode', 'esquisse-bedouine', 'noir'], ['casquette-imprimee', 'esquisse-bedouine', 'filet']);

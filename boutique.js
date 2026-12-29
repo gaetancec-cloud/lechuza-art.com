@@ -161,7 +161,7 @@
     Promise.all([fetch(BASE + 'prix.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
                  fetch(BASE + langueJson + 'oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })]).then(function (d) {
       prix = d[0]; catalogue = {};
-      d[1].forEach(function (o) { catalogue[o.id] = { p: o.posters, m: o.motif || '', i: o.img.replace(/^(\.\.\/)+/, ''), titre: o.titre, f: o.fond, g: o.garde }; });
+      d[1].forEach(function (o) { catalogue[o.id] = { p: o.posters, m: o.motif || '', i: o.img.replace(/^(\.\.\/)+/, ''), titre: o.titre, f: o.fond, g: o.garde, c: o.couleurs }; });
       // avant le 22/12 midi, « pour offrir » valait pour tout le panier ; c'est maintenant dit article par article (l.pour)
       if (lire('lechuza-cadeau', null) !== null) {
         if (lire('lechuza-cadeau', null) === true) B.enregistrer(B.panier().map(function (l) { if (!l.pour) l.pour = 'p1'; return l; }));

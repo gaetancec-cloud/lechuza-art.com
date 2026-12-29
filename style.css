@@ -655,7 +655,7 @@ body.vive .bandeau b { font-weight: 600; }
 .pays-court select { max-width: 150px; min-height: 40px; padding: 6px 10px; font: inherit; font-size: 15px; color: var(--encre); background: #fff; border: 1px solid var(--trait); border-radius: 999px; } .pays-court .note-pays, .pays-court + .note-pays { display: none; }
 .rayons { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; gap: 10px; padding: 12px 28px; margin-top: 6px; background: #fff; }
 .rayons a { display: flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 16px; font-weight: 500; text-decoration: none; color: #18161a; }
-.rayons a:nth-child(1) { background: #ffcf24; } .rayons a:nth-child(2) { background: #ff96b2; } .rayons a:nth-child(3) { background: #45d0d4; } .rayons a:nth-child(4) { background: #c9acf4; }
+.rayons a:nth-child(1) { background: #ffcf24; } .rayons a:nth-child(2) { background: #ff96b2; } .rayons a:nth-child(3) { background: #45d0d4; } .rayons a:nth-child(4) { background: #c9acf4; } .rayons a:nth-child(5) { background: #ff9a7a; }
 .articles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px 16px; }
 .articles.quatre { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 2px 8px; color: var(--encre); text-decoration: none; }
@@ -671,6 +671,7 @@ body.vive .bandeau b { font-weight: 600; }
 .article.tuile { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 20px; border-radius: 16px; aspect-ratio: 1; align-self: start; box-sizing: border-box; }
 .tuile strong { font-family: var(--titre); font-style: italic; font-weight: 500; font-size: 27px; line-height: 1.05; }
 .tuile span { font-size: 15px; line-height: 1.35; } .tuile em { font-style: normal; font-weight: 500; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.article.tuile.fin { grid-column: 1 / -1; aspect-ratio: auto; align-self: stretch; } @media (min-width: 981px) { .article.tuile.fin.trois { grid-column: span 3; } .article.tuile.fin.deux { grid-column: span 2; } }
 .tuile.bleue { background: #1c3ad6; color: #fff; } .tuile.jaune { background: #ffcf24; color: #18161a; }
 .remises { display: grid; grid-template-columns: 1fr 1fr; margin: 44px 0 0; border-radius: 18px; overflow: hidden; }
 .remises p { margin: 0; padding: 20px 26px; display: flex; align-items: baseline; justify-content: center; gap: 16px; font-size: 20px; background: #ffcf24; } .remises p + p { background: #fa6242; }
