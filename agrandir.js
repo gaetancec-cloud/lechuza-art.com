@@ -95,7 +95,7 @@
       // 22/12 : une oeuvre retiree de la vente (photo a refaire) n'est pas dans le catalogue : pas de bouton
       var cat = window.LECHUZA_B && window.LECHUZA_B.catalogue && window.LECHUZA_B.catalogue();
       if (cat && Object.keys(cat).length && !cat[id]) { fond.classList.toggle('seule', liste.length < 2); return; }
-      var l = document.createElement('a'); l.className = 'v-tirage'; l.href = 'commander.html?o=' + encodeURIComponent(id);
+      var l = document.createElement('a'); l.className = 'v-tirage'; l.href = 'commander.html?o=' + encodeURIComponent(id.replace(/-impuissance$/, '-ole'));
       l.textContent = T('Imprimer cette œuvre · poster, t-shirt, sweat'); legende.appendChild(l);
     }
     fond.classList.toggle('seule', liste.length < 2);

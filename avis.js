@@ -39,14 +39,14 @@
   }
 
   function montrer(tous) {
-    var ici = new URLSearchParams(location.search).get('o');
+    var ici = (new URLSearchParams(location.search).get('o') || '').replace(/-ole$/, '-impuissance');
     var tete = $('#avis-tete'), bas = $('#avis-boutique'), une = $('#avis-oeuvre'), page = $('#avis-tous');
     if (page) { $('#avis-aucun').hidden = tous.length > 0; if (tous.length) { $('#avis-note').append(resume(tous)); liste(page, tous); } }
     if (!tous.length) return;
     if (tete) { var a = el('a'); a.href = 'avis.html'; a.append(resume(tous)); tete.append(a); tete.hidden = false; }
     if (bas) { liste($('#avis-derniers'), tous.slice(0, 3)); bas.hidden = false; }
     document.querySelectorAll('a.lien-cmd').forEach(function (l) {      // sous chaque article de la boutique, les avis de cette oeuvre
-      var o = new URL(l.href).searchParams.get('o'), v = tous.filter(function (x) { return x.oid === o; }), h = l.closest('.oeuvre').querySelector('h3');
+      var o = (new URL(l.href).searchParams.get('o') || '').replace(/-ole$/, '-impuissance'), v = tous.filter(function (x) { return x.oid === o; }), h = l.closest('.oeuvre').querySelector('h3');
       if (v.length && h) { var n = el('div', 'avis-carte'); n.append(etoiles(moyenne(v)), el('span', '', '(' + v.length + ')')); h.insertAdjacentElement('afterend', n); }
     });
     if (une && ici) {

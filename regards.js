@@ -34,7 +34,7 @@
     }, { threshold: [0, 0.6] });
     document.querySelectorAll('.article.lien-cmd img, .oeuvre .cadre img, .grille-sculptures img, .mosaique img, .numeriques img, .bande-portraits img, .triptyque img').forEach(function (img) {
       var carte = img.closest('.oeuvre'), lien = img.closest('a.lien-cmd') || (carte && carte.querySelector('a.lien-cmd'));
-      if (lien) { var q = new URL(lien.href).searchParams; img.regard = ['vitrine', (q.get('s') || 'poster') + '|' + q.get('o')]; }
+      if (lien) { var q = new URL(lien.href).searchParams; img.regard = ['vitrine', (q.get('s') || 'poster') + '|' + (q.get('o') || '').replace(/-ole$/, '-impuissance')]; }
       else img.regard = ['vu', img.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-')];
       oeil.observe(img);
     });
