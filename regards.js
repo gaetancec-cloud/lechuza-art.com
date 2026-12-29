@@ -32,8 +32,8 @@
         if (e.intersectionRatio >= 0.6) minuteurs.set(e.target, setTimeout(function () { oeil.unobserve(e.target); if (!document.hidden) noter(e.target.regard[0], e.target.regard[1]); }, 2000));
       });
     }, { threshold: [0, 0.6] });
-    document.querySelectorAll('.oeuvre .cadre img, .grille-sculptures img, .mosaique img, .numeriques img, .bande-portraits img, .triptyque img').forEach(function (img) {
-      var carte = img.closest('.oeuvre'), lien = carte && carte.querySelector('a.lien-cmd');
+    document.querySelectorAll('.article.lien-cmd img, .oeuvre .cadre img, .grille-sculptures img, .mosaique img, .numeriques img, .bande-portraits img, .triptyque img').forEach(function (img) {
+      var carte = img.closest('.oeuvre'), lien = img.closest('a.lien-cmd') || (carte && carte.querySelector('a.lien-cmd'));
       if (lien) { var q = new URL(lien.href).searchParams; img.regard = ['vitrine', (q.get('s') || 'poster') + '|' + q.get('o')]; }
       else img.regard = ['vu', img.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-')];
       oeil.observe(img);

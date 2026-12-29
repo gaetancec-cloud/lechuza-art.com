@@ -14,7 +14,7 @@
     var o = B.catalogue()[oid];
     if (/^(poster|cadre)-/.test(art)) return '<img src="' + B.base + o.i + '" alt="" loading="lazy" class="env-poster">';
     if (!/^(tee|sweat)$/.test(art)) return '<img src="' + B.image({ art: art, oid: oid, coul: coul }) + '" alt="" loading="lazy">';
-    if (PHOTOS[oid]) return '<img src="' + B.base + 'img/' + art + '-' + PHOTOS[oid] + '.jpg" alt="" loading="lazy">';
+    if (PHOTOS[oid]) return '<img src="' + B.base + 'img/vif/' + art + '-' + PHOTOS[oid] + '.jpg" alt="" loading="lazy">';
     return '<svg viewBox="0 0 600 610" aria-hidden="true"><path d="' + (art === 'tee' ? TEE : SWEAT) + '" fill="' + (coul === 'noir' ? '#1c1c1e' : '#fbfaf6') + '" stroke="rgba(0,0,0,.16)" stroke-width="3"/>' +
       '<path d="M210 70C235 112 365 112 390 70" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3"/><image href="' + B.base + o.i + '" x="192" y="157" width="216" height="225" preserveAspectRatio="xMidYMin meet"' + (coul === 'noir' && o.f === 'noir' && !o.g ? ' style="mix-blend-mode:lighten"' : '') + '/></svg>';
   }

@@ -104,7 +104,7 @@
       var m = { 'casquette-brodee': l.oid === 'logo' ? 'casquette-brodee-logo' : (l.coul === 'noir' ? 'casquette-brodee-noire' : 'casquette-brodee-bedouine'),
         'casquette-imprimee': l.coul === 'filet' ? 'casquette-filet' : 'casquette-imprimee', 'bob-brode': 'bob-brode', 'bob-imprime': 'bob-imprime',
         'bonnet-brode': l.oid === 'logo' ? 'bonnet-logo' : 'bonnet-brode' }[l.art];
-      return BASE + (m ? 'img/chapeau-' + m + '.jpg' : l.img);
+      return BASE + (m ? 'img/vif/chapeau-' + m + '.jpg' : l.img);
     },
     // ce que ce pays a de particulier, dit sous le choix du pays, avant tout achat
     notePays: function () {
@@ -120,7 +120,7 @@
       if (!prix) return;
       document.querySelectorAll('.note-pays').forEach(function (el) { el.textContent = B.notePays(); el.hidden = !el.textContent; });
       document.querySelectorAll('[data-prix]').forEach(function (el) {
-        var v = B.prixDe(el.getAttribute('data-prix')), carte = el.closest('.oeuvre');
+        var v = B.prixDe(el.getAttribute('data-prix')), carte = el.closest('.oeuvre, .article, .regard');
         el.textContent = v === null ? T('Non livré dans ce pays') : B.format(v);
         el.classList.toggle('indispo', v === null); if (carte) carte.classList.toggle('indispo', v === null);
       });

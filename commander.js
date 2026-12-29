@@ -9,12 +9,14 @@
   var T = function (s) { return (window.LECHUZA_T || {})[s] || s; };
   var B = window.LECHUZA_B, C = window.LechuzaCalcul;
   var TEINTES = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9', pierre: '#cfc4b0', ecru: '#ece3cf', filet: '#2a2a2a', gris: '#5b5d60', chene: '#c9a26b' };
+  // le fond de l'apercu : une couleur de ses toiles, qui fait ressortir le vetement choisi (29/12/2026)
+  var TOILES = { poster: '#ffcf24', noir: '#ffcf24', blanc: '#20bec4', bleunuit: '#ff96b2', sable: '#20bec4' };
   var VENDUES = { 'reve-enfant': 1 };   // vendues : plus aucun tirage (ancien lien garde par un visiteur)
   var CHAPEAUX = ['casquette-brodee', 'casquette-imprimee', 'bob-brode', 'bob-imprime', 'bonnet-brode'];
   var NOMS_POSTER = { 'poster-30x40': '30 × 40 cm', 'poster-50x70': '50 × 70 cm', 'poster-70x100': '70 × 100 cm' };
   var TEE = new Path2D('M210 70C235 98 365 98 390 70L470 100L562 192L502 252L455 216L455 562L145 562L145 216L98 252L38 192L130 100Z');
   var SWEAT = new Path2D('M210 70C235 98 365 98 390 70L458 94Q522 118 548 222L588 500L522 516L468 262L466 532Q470 552 455 556Q300 570 145 556Q130 552 134 532L132 262L78 516L12 500L52 222Q78 118 142 94Z');
-  var o, tous, imgC = new Image(), imgF = new Image(), imgB = new Image(), imgH = new Image();
+  var o, tous, imgC = new Image(), imgF = new Image(), imgB = new Image(), imgH = new Image(), imgV = new Image();
   var etat = { pour: 'moi', support: 'poster', format: null, cadre: '', couleur: {}, taille: {}, qte: 1 };
   var $ = function (s) { return document.querySelector(s); };
   var chapeau = function () { return CHAPEAUX.indexOf(etat.support) >= 0; };
@@ -30,10 +32,15 @@
   function rang() { var d = document.createElement('div'); d.className = 'cmd-rang'; return d; }
   function note(texte) { var n = document.createElement('p'); n.className = 'cmd-note'; n.textContent = texte; return n; }
 
+  function vive() {
+    var v = (window.LECHUZA_VIF || {})[o.id + '|' + etat.support + '|' + etat.couleur[etat.support]];
+    if (v && imgV.getAttribute('src') !== B.base + 'img/vif/' + v + '.jpg') imgV.src = B.base + 'img/vif/' + v + '.jpg';
+    return v;
+  }
   function dessiner() {
     var c = $('#apercu'), r = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
     c.width = W * r; c.height = H * r; var g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0);
-    g.fillStyle = '#ece6dc'; g.fillRect(0, 0, W, H);
+    g.fillStyle = TOILES[etat.support === 'poster' ? 'poster' : etat.couleur[etat.support]] || TOILES.poster; g.fillRect(0, 0, W, H);
     if (chapeau()) {                                    // photo d'exemple du fabricant
       if (!imgH.complete || !imgH.naturalWidth) return;
       var k0 = Math.max(W / imgH.naturalWidth, H / imgH.naturalHeight);
@@ -41,6 +48,8 @@
       return;
     }
     var coul = etat.couleur[etat.support], fonce = etat.support !== 'poster' && (coul === 'noir' || coul === 'bleunuit');
+    // meme vetement que sur la carte touchee dans la boutique : la meme photo (29/12/2026)
+    if (vive()) { if (imgV.complete && imgV.naturalWidth) g.drawImage(imgV, 0, 0, W, H); return; }
     var img = o.img_blanc && etat.support === 'tee' && coul === 'noir' ? imgB : o.img_fonce && fonce ? imgF : imgC;           // le logo : creme sur tissu fonce, violet sur tissu clair
     if (!img.complete || !img.naturalWidth) return;
     var ratio = img.naturalWidth / img.naturalHeight;
@@ -237,7 +246,7 @@
       if (q.get('cadre')) etat.cadre = q.get('cadre');
       if (q.get('c')) etat.couleur[etat.support] = q.get('c');
       if (q.get('pour') === 'cadeau') etat.pour = 'cadeau';
-      imgC.onload = imgF.onload = imgB.onload = imgH.onload = dessiner;
+      imgC.onload = imgF.onload = imgB.onload = imgV.onload = imgH.onload = dessiner;
       imgC.src = o.img; if (o.img_fonce) imgF.src = o.img_fonce; if (o.img_blanc) imgB.src = o.img_blanc;
       $('#cmd-ajouter').onclick = ajouter;
       B.pret(function () { brancherMot(); rendre(); document.addEventListener('lechuza-pays', rendre); });
