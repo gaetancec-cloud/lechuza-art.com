@@ -236,7 +236,7 @@
     a.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function demarrer() {
-    var id = (new URLSearchParams(location.search).get('o') || '').replace(/-ole$/, '-impuissance');   // « Olé ! » : le lien porte le nouveau nom
+    var id = (new URLSearchParams(location.search).get('o') || '').replace(/-ole$/, '-impuissance').replace(/^paix$/, 'paix-gaza');   // « Olé ! » : le lien porte le nouveau nom
     fetch('oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       tous = d; o = d.filter(function (x) { return x.id === id; })[0];
       if (!o) { $('#commande').innerHTML = '<p class="cmd-absente">' + (VENDUES[id] ? T('Original vendu') + '.' : T('Cette œuvre est introuvable.')) + ' <a href="index.html#oeuvres">' + T('Revenir aux œuvres') + '</a></p>'; return; }

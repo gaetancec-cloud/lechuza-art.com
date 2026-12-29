@@ -39,7 +39,7 @@
     var r = document.createElement('div'); r.className = 'env-rang'; cible.appendChild(r);
     liste.forEach(function (x) {
       var a = document.createElement('a'); a.className = 'env-carte';
-      a.href = 'commander.html?o=' + x[1].replace(/-impuissance$/, '-ole') + '&s=' + x[0].split('-').slice(0, /^poster/.test(x[0]) ? 1 : 9).join('-') + (/^poster/.test(x[0]) ? '&f=' + x[0].split('-')[1] : '') + (x[2] ? '&c=' + x[2] : '');
+      a.href = 'commander.html?o=' + x[1].replace(/-impuissance$/, '-ole').replace(/^paix-gaza$/, 'paix') + '&s=' + x[0].split('-').slice(0, /^poster/.test(x[0]) ? 1 : 9).join('-') + (/^poster/.test(x[0]) ? '&f=' + x[0].split('-')[1] : '') + (x[2] ? '&c=' + x[2] : '');
       a.innerHTML = '<span class="env-img">' + visuel(x[0], x[1], x[2]) + '</span><em></em><small></small><i></i>';
       a.querySelector('em').textContent = C.nom(B.prix(), x[0], B.langue); a.querySelector('small').textContent = x[3] || cat[x[1]].titre;
       a.querySelector('i').textContent = B.format(B.prixDe(x[0], x[2] || '-')); r.appendChild(a);
