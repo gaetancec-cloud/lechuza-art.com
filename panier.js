@@ -87,7 +87,7 @@
       choixPersonne(l, i, d.querySelector('.pn-pour'));
       if (/^(tee|sweat)$/.test(l.art)) d.querySelector('img').style.background = { blanc: '#f4f3ef', noir: '#1c1c1e', bleunuit: '#1f2940', sable: '#d9c8a9' }[l.coul] || '';
       if (/^cadre-/.test(l.art)) d.querySelector('img').className = 'pn-cadre pn-cadre-' + l.coul;
-      d.querySelector('strong').textContent = (cat[l.oid] && cat[l.oid].titre) || l.titre || l.oid;
+      d.querySelector('strong').textContent = (l.art === 'zip' ? T('Au dos :') + ' ' : '') + ((cat[l.oid] && cat[l.oid].titre) || l.titre || l.oid);
       d.querySelector('.pn-det').textContent = details(l);
       if (erreurs[i]) d.querySelector('.pn-pb').textContent = RAISONS[erreurs[i]] || erreurs[i];
       d.querySelector('.pn-qte span').textContent = l.qte;

@@ -92,6 +92,21 @@
     g.restore();
   }
 
+  // sweat zippe : le petit devant et le grand au dos se choisissent separement (30/12/2026)
+  function petit(c) {
+    return { 'noir-logo': T('Le logo Lechuza'), 'noir-bedouine': T('La petite Bédouine'), 'noir-africaine': T('La petite Africaine'), 'noir-paix': T('La paix'), 'noir-eh-hop': T('Eh hop'), 'noir-artemise': T('Artémise'), 'noir-ole': T('Olé !') }[c];
+  }
+  function grand(id) {
+    return { africaine: T('L\'Africaine'), 'esquisse-bedouine': T('La Bédouine'), 'paix-gaza': T('La paix'), 'esquisse-eh-hop': T('Eh hop'), 'esquisse-artemise': T('Artémise'), 'esquisse-impuissance': T('Olé !') }[id] || id;
+  }
+  function titrer() { document.title = T('Imprimer « ') + o.titre + T(' » · Lechuza'); $('#cmd-titre').textContent = o.titre; $('#cmd-tech').textContent = o.tech; }
+  function changerDos(id) {
+    var n = tous.filter(function (y) { return y.id === id; })[0]; if (!n) return;
+    o = n; titrer(); if ($('#avis-oeuvre')) $('#avis-oeuvre').hidden = true;
+    [[imgC, o.img], [imgF, o.img_fonce], [imgB, o.img_blanc]].forEach(function (x) { if (x[1]) x[0].src = x[1]; });
+    history.replaceState(null, '', location.pathname + '?o=' + id.replace(/-impuissance$/, '-ole').replace(/^paix-gaza$/, 'paix') + '&s=zip&c=' + etat.couleur.zip); rendre();
+  }
+
   function supports() {
     var p = B.prix(), liste = o.motif ? ['tee', 'sweat', 'zip'].concat(CHAPEAUX) : ['poster', 'tee', 'sweat', 'zip'];
     return liste.filter(function (s) {
@@ -186,14 +201,20 @@
     } else {
       var couls = B.couleursDe(etat.support).filter(function (c) { return !o.couleurs || etat.support === 'zip' || o.couleurs.indexOf(c) >= 0; });
       if (couls.indexOf(etat.couleur[etat.support]) < 0) etat.couleur[etat.support] = couls[0];
-      op.appendChild(titre(chapeau() ? T('Couleur') : etat.support === 'zip' ? T('Devant, côté cœur') : T('Couleur du vêtement')));
+      if (etat.support === 'zip') {
+        op.appendChild(titre(T('Au dos, en grand')));
+        var rd = rang();
+        p.reserve.zip.forEach(function (id) { rd.appendChild(bouton(grand(id), o.id === id, function () { changerDos(id); })); });
+        op.appendChild(rd);
+      }
+      op.appendChild(titre(chapeau() ? T('Couleur') : etat.support === 'zip' ? T('Devant, en petit côté cœur') : T('Couleur du vêtement')));
       var rc = rang();
       couls.forEach(function (c) {
-        rc.appendChild(bouton('<i style="background:' + (TEINTES[c] || '#ccc') + '"></i>' + (c === 'noir-logo' ? T('Le logo Lechuza') : c === 'noir-bedouine' ? T('La petite Bédouine') : C.couleur(p, c, B.langue).replace(/^./, function (m) { return m.toUpperCase(); })),
+        rc.appendChild(bouton((etat.support === 'zip' ? '' : '<i style="background:' + (TEINTES[c] || '#ccc') + '"></i>') + (etat.support === 'zip' && petit(c) || C.couleur(p, c, B.langue).replace(/^./, function (m) { return m.toUpperCase(); })),
           etat.couleur[etat.support] === c, function () { etat.couleur[etat.support] = c; majImageChapeau(); rendre(); }));
       });
       op.appendChild(rc);
-      if (etat.support === 'zip') op.appendChild(note(T('Sweat noir, avec capuche et fermeture éclair. L\'œuvre est imprimée en grand au dos.')));
+      if (etat.support === 'zip') op.appendChild(note(T('Sweat noir, avec capuche et fermeture éclair. Le même dessin des deux côtés, ou deux différents : c\'est vous qui choisissez.')));
       var tailles = p.tailles[etat.support];
       if (tailles) {
         if (tailles.indexOf(etat.taille[etat.support]) < 0) etat.taille[etat.support] = tailles[tailles.length > 2 ? 1 : 1];
@@ -240,8 +261,7 @@
     fetch('oeuvres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       tous = d; o = d.filter(function (x) { return x.id === id; })[0];
       if (!o) { $('#commande').innerHTML = '<p class="cmd-absente">' + (VENDUES[id] ? T('Original vendu') + '.' : T('Cette œuvre est introuvable.')) + ' <a href="index.html#oeuvres">' + T('Revenir aux œuvres') + '</a></p>'; return; }
-      document.title = T('Imprimer « ') + o.titre + T(' » · Lechuza');
-      $('#cmd-titre').textContent = o.titre; $('#cmd-tech').textContent = o.tech;
+      titrer();
       // lien direct vers un choix : ?o=<oeuvre>&s=tee|sweat|poster|casquette-brodee...&f=50x70&c=noir&pour=cadeau
       var q = new URLSearchParams(location.search);
       etat.support = o.posters.length ? 'poster' : 'tee';
